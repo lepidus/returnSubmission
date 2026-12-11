@@ -1,0 +1,69 @@
+<?php
+
+import('lib.pkp.classes.plugins.GenericPlugin');
+require_once __DIR__ . '/classes/ReturnSubmission.inc.php';
+
+class ReturnSubmissionPlugin extends GenericPlugin
+{
+    public function register($category, $path, $mainContextId = null)
+    {
+        if (!parent::register($category, $path, $mainContextId)) {
+            return false;
+        }
+
+        if ($this->getEnabled($mainContextId)) {
+            HookRegistry::register('LoadHandler', [$this, 'loadHandler']);
+            HookRegistry::register('Template::Workflow', [$this, 'addWorkflowAction']);
+        }
+        return true;
+    }
+
+    public function getDisplayName(): string
+    {
+        return __('plugins.generic.returnSubmission.name');
+    }
+
+    public function getDescription(): string
+    {
+        return __('plugins.generic.returnSubmission.description');
+    }
+
+    public function loadHandler(string $hookName, array $args): bool
+    {
+        if ($args[0] !== 'returnsubmission' || !in_array($args[1], ['', 'index'], true)) {
+            return false;
+        }
+
+        require_once __DIR__ . '/classes/ReturnSubmissionHandler.inc.php';
+        define('HANDLER_CLASS', 'ReturnSubmissionHandler');
+        return true;
+    }
+
+    public function addWorkflowAction(string $hookName, array $args): bool
+    {
+        $request = Application::get()->getRequest();
+        if ($request->getRequestedPage() !== 'workflow') {
+            return false;
+        }
+
+        $template = $args[1];
+        $submission = $template->getTemplateVars('submission');
+        $context = $request->getContext();
+        $user = $request->getUser();
+        $action = new ReturnSubmission();
+        if (
+            !$submission || !$context || !$user
+            || !$action->canEdit($submission, $context, $user)
+            || !$action->canReturn($submission)
+        ) {
+            return false;
+        }
+
+        $template->assign(
+            'returnSubmissionUrl',
+            $request->url(null, 'returnsubmission', 'index', [$submission->getId()])
+        );
+        $args[2] .= $template->fetch($this->getTemplateResource('workflowAction.tpl'));
+        return false;
+    }
+}
