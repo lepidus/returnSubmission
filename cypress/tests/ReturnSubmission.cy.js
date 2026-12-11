@@ -18,11 +18,14 @@ function editorialStats() {
 describe('Return a manuscript before review', function () {
     it('reopens the same submission for its submitting author and removes it from received statistics', function () {
         cy.login('dbarnes', null, 'publicknowledge');
+        cy.location('pathname').should('include', '/dashboard/editorial');
         cy.visit(journal + '/en/management/settings/website');
         cy.get('#plugins-button').click();
         cy.contains('tr', 'Return Submissions for Corrections').find('input[type=checkbox]').then(($checkbox) => {
             if (!$checkbox.prop('checked')) {
+                cy.intercept('POST', '**/settings-plugin-grid/enable*').as('enablePlugin');
                 cy.wrap($checkbox).check();
+                cy.wait('@enablePlugin').its('response.body.status').should('eq', true);
                 cy.contains('tr', 'Return Submissions for Corrections').find('input[type=checkbox]').should('be.checked');
             }
         });
@@ -89,6 +92,7 @@ describe('Return a manuscript before review', function () {
 
         cy.logout();
         cy.login('cmontgomerie', null, 'publicknowledge');
+        cy.location('pathname').should('include', '/dashboard/mySubmissions');
         cy.get('@returnUrl').then((url) => {
             cy.request({url, followRedirect: false, failOnStatusCode: false}).its('status').should('eq', 404);
         });
@@ -106,6 +110,7 @@ describe('Return a manuscript before review', function () {
         cy.contains('h1', 'Submission complete').should('be.visible');
         cy.logout();
         cy.login('dbarnes', null, 'publicknowledge');
+        cy.location('pathname').should('include', '/dashboard/editorial');
         cy.get('@receivedSubmission').then((original) => {
             cy.request(api + '/submissions/' + submissionId).its('body').should((resubmitted) => {
                 expect(resubmitted.id).eq(original.id);
