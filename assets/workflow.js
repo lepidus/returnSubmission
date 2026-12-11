@@ -6,13 +6,14 @@
         props: ['url'],
         setup(props) {
             const Button = resolveComponent('PkpButton');
-            return () => h(Button, {element: 'a', href: props.url}, () => settings.label);
+            return () => h(Button, {element: 'a', href: props.url, isSecondary: true}, () => settings.label);
         },
     });
 
     pkp.registry.storeExtend('workflow', ({store}) => {
-        store.extender.extendFn('getPrimaryItems', (items, {selectedMenuState, submission}) => {
-            if (!submission || selectedMenuState.stageId !== settings.stageId ||
+        store.extender.extendFn('getActionItems', (items, {selectedMenuState, submission}) => {
+            if (!submission || selectedMenuState.primaryMenuItem !== 'workflow' ||
+                selectedMenuState.stageId !== settings.stageId ||
                 submission.stageId !== settings.stageId || submission.status !== settings.queued ||
                 submission.submissionProgress || !submission.dateSubmitted || submission.reviewRounds?.length) {
                 return items;
@@ -27,10 +28,10 @@
                 return items;
             }
 
-            return [{
+            return [...items, {
                 component: 'ReturnSubmissionAction',
                 props: {url: settings.url.replace('__submissionId__', encodeURIComponent(submission.id))},
-            }, ...items];
+            }];
         });
     });
 })();

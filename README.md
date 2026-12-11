@@ -21,7 +21,7 @@ php lib/pkp/tools/installPluginVersion.php plugins/generic/returnSubmission/vers
 ## Instruções de uso
 
 1. No painel editorial, abra uma submissão que ainda esteja na etapa **Submissão**.
-2. Selecione **Devolver para correção**, preencha **Correções solicitadas** e confirme a devolução.
+2. No grupo de ações editoriais, selecione **Devolver para correção**, preencha **Correções solicitadas** e confirme a devolução.
 3. A pessoa que fez o envio recebe as orientações e o link para reabrir o formulário por e-mail. Depois de corrigir os dados ou os arquivos, ela pode enviar a mesma submissão novamente.
 
 Editores do periódico e editores de seção responsáveis pela submissão podem usar a ação conforme suas permissões editoriais. A devolução fica disponível antes da primeira decisão editorial ou rodada de avaliação. Se a seção estiver inativa ou restrita a editores, o plugin bloqueia a devolução.
