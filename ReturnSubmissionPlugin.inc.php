@@ -14,7 +14,7 @@ class ReturnSubmissionPlugin extends GenericPlugin
         if ($this->getEnabled($mainContextId)) {
             HookRegistry::register('LoadHandler', [$this, 'loadHandler']);
             HookRegistry::register('LoadComponentHandler', [$this, 'loadDecisionHandler']);
-            HookRegistry::register('Template::Workflow', [$this, 'addWorkflowAction']);
+            HookRegistry::register('TemplateManager::fetch', [$this, 'addWorkflowAction']);
         }
         return true;
     }
@@ -56,13 +56,21 @@ class ReturnSubmissionPlugin extends GenericPlugin
 
     public function addWorkflowAction(string $hookName, array $args): bool
     {
-        $request = Application::get()->getRequest();
-        if ($request->getRequestedPage() !== 'workflow') {
+        [$templateManager, $template] = $args;
+        if (
+            $template !== 'workflow/editorialLinkActions.tpl'
+            || (int) $templateManager->getTemplateVars('stageId') !== WORKFLOW_STAGE_ID_SUBMISSION
+        ) {
             return false;
         }
 
-        $template = $args[1];
-        $submission = $template->getTemplateVars('submission');
+        $request = Application::get()->getRequest();
+        if ($request->getRequestedPage() !== 'workflow' || $request->getRequestedOp() !== 'editorDecisionActions') {
+            return false;
+        }
+
+        $handler = $request->getRouter()->getHandler();
+        $submission = $handler->getAuthorizedContextObject(ASSOC_TYPE_SUBMISSION);
         $context = $request->getContext();
         $user = $request->getUser();
         $action = new ReturnSubmission();
@@ -74,11 +82,16 @@ class ReturnSubmissionPlugin extends GenericPlugin
             return false;
         }
 
-        $template->assign(
-            'returnSubmissionUrl',
-            $request->url(null, 'returnsubmission', 'index', [$submission->getId()])
+        import('lib.pkp.classes.linkAction.LinkAction');
+        import('lib.pkp.classes.linkAction.request.RedirectAction');
+        $editorActions = $templateManager->getTemplateVars('editorActions') ?? [];
+        $editorActions[] = new LinkAction(
+            'returnSubmission',
+            new RedirectAction($request->url(null, 'returnsubmission', 'index', [$submission->getId()])),
+            __('plugins.generic.returnSubmission.action')
         );
-        $args[2] .= $template->fetch($this->getTemplateResource('workflowAction.tpl'));
+        $templateManager->assign('editorActions', $editorActions);
+
         return false;
     }
 }

@@ -39,8 +39,10 @@ describe('Return a manuscript before review', function () {
 
         editorialStats().as('beforeReturn');
         cy.visit(journal + '/workflow/index/' + submissionId + '/1');
-        cy.get('#returnSubmission-button').click();
-        cy.contains('a', label).click();
+        cy.get('ul.pkp_workflow_decisions:visible').within(() => {
+            cy.contains('a', 'Decline Submission').should('be.visible');
+            cy.contains('a', label).click();
+        });
         cy.contains('h1', label).should('be.visible');
         cy.contains(title).should('be.visible');
         cy.get('form:has(#return-submission-reason)').then(($form) => {
