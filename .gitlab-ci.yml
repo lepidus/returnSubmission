@@ -1,0 +1,20 @@
+variables:
+  PLUGIN_NAME: 'returnSubmission'
+
+include:
+  - project: 'documentacao-e-tarefas/modelosparaintegracaocontinua'
+    ref: stable-3_3_0
+    file:
+      - 'templates/groups/pkp_plugin.yml'
+      - 'templates/groups/ojs/unit_tests.yml'
+      - 'templates/groups/ojs/cypress_tests.yml'
+
+plugin_integration_tests_ojs:
+  variables:
+    APPLICATION: 'ojs'
+    CYPRESS_MAILPIT_URL: 'http://127.0.0.1:8025'
+    ELECTRON_EXTRA_LAUNCH_ARGS: '--disable-dev-shm-usage'
+
+ojs_integration_tests:
+  rules:
+    - when: never
