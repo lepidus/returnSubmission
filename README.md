@@ -1,11 +1,49 @@
 # Devolução de submissões para correção
 
-O plugin permite devolver uma submissão da etapa **Submissão** para a pessoa que a enviou corrigir arquivos ou metadados. Ative-o nas configurações de plugins de cada periódico. Editores do periódico e editores de seção responsáveis pela submissão podem usar **Devolver para correção** e informar as alterações solicitadas.
-
-A devolução fica disponível antes da primeira decisão editorial ou rodada de avaliação. A pessoa responsável pelo envio recebe dois dados por e-mail, as orientações e o link para reabrir o formulário. O histórico editorial guarda as orientações e a data do envio anterior.
-
-O OJS mantém o mesmo registro, arquivos e metadados. Enquanto estiver como rascunho, a submissão sai do total de recebidas. Ao concluir o formulário novamente, ela volta a contar no período do novo envio. Aplicam-se as permissões nativas de exclusão de rascunhos.
+Plugin para Open Journal Systems (OJS) que permite devolver uma submissão à pessoa que a enviou para corrigir arquivos ou metadados antes da avaliação.
 
 ## Compatibilidade
 
-O repositório usa uma branch por versão do OJS.
+Use o ramo `stable-3_3_0` com OJS 3.3. Para OJS 3.5, use o ramo `main`.
+
+## Instalação
+
+1. No painel do periódico, acesse **Configurações > Website > Plugins > Enviar novo plugin**.
+2. Selecione o pacote `returnSubmission.tar.gz` compatível com a versão do OJS e clique em **Salvar**.
+3. Em **Plugins instalados**, habilite **Devolução de submissões para correção** em cada periódico em que deseja disponibilizar a ação.
+
+Para instalar a partir do código-fonte, coloque o plugin em `plugins/generic/returnSubmission` e registre sua instalação com o comando abaixo, executado na raiz do OJS. Em seguida, habilite o plugin no periódico.
+
+```sh
+php lib/pkp/tools/installPluginVersion.php plugins/generic/returnSubmission/version.xml
+```
+
+## Instruções de uso
+
+1. No fluxo editorial, abra uma submissão que ainda esteja na etapa **Submissão**.
+2. Na aba **Devolver para correção**, clique no botão de mesmo nome, preencha **Correções solicitadas** e confirme a devolução.
+3. A pessoa que fez o envio recebe as orientações e o link para reabrir o formulário por e-mail. Depois de corrigir os dados ou os arquivos, ela pode enviar a mesma submissão novamente.
+
+Editores do periódico e editores de seção responsáveis pela submissão podem usar a ação conforme suas permissões editoriais. A devolução fica disponível antes da primeira decisão editorial ou rodada de avaliação.
+
+O OJS mantém o mesmo registro, arquivos e metadados. O histórico editorial guarda as orientações e a data do envio anterior. Enquanto estiver como rascunho, a submissão sai do total de recebidas. Quando a pessoa conclui o formulário novamente, ela volta a contar no período do novo envio. Aplicam-se as permissões nativas de exclusão de rascunhos.
+
+## Testes
+
+Execute os comandos a partir da raiz do OJS, com o plugin instalado em `plugins/generic/returnSubmission`.
+
+### Testes unitários
+
+```sh
+lib/pkp/lib/vendor/bin/phpunit -c lib/pkp/tests/phpunit-env2.xml \
+  plugins/generic/returnSubmission/tests
+```
+
+### Testes de integração
+
+Use uma instalação de teste com o conjunto de dados `publicknowledge` da PKP e configure o OJS para enviar e-mails ao Mailpit. Informe ao Cypress o endereço HTTP do Mailpit.
+
+```sh
+CYPRESS_MAILPIT_URL=http://127.0.0.1:8025 npx cypress run \
+  --config integrationFolder=plugins/generic/returnSubmission/cypress/tests
+```
