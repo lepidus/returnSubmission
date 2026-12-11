@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace APP\plugins\generic\returnSubmission;
 
 use APP\core\Application;
+use APP\plugins\generic\returnSubmission\classes\EditorialDecisionLock;
 use APP\plugins\generic\returnSubmission\classes\ReturnNotification;
 use APP\plugins\generic\returnSubmission\classes\ReturnedCoverNote;
 use APP\plugins\generic\returnSubmission\classes\ReturnSubmissionHandler;
 use APP\template\TemplateManager;
 use Illuminate\Mail\Events\MessageSent;
+use Illuminate\Routing\Events\RouteMatched;
 use Illuminate\Support\Facades\Event;
 use PKP\observers\events\SubmissionSubmitted;
 use PKP\plugins\GenericPlugin;
@@ -28,6 +30,7 @@ class ReturnSubmissionPlugin extends GenericPlugin
             Hook::add('LoadHandler', $this->loadHandler(...));
             Hook::add('TemplateManager::display', $this->loadWorkflowAction(...));
             Event::listen(MessageSent::class, ReturnNotification::confirmSend(...));
+            Event::listen(RouteMatched::class, EditorialDecisionLock::protectDecision(...));
             Event::listen(SubmissionSubmitted::class, ReturnedCoverNote::skipUnchangedNote(...));
         }
 

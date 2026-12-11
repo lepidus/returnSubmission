@@ -84,6 +84,13 @@ final class ReturnSubmission
         return $lastReturn === null ? null : (int) $lastReturn;
     }
 
+    public static function lockSubmission(int $submissionId, int $contextId): ?object
+    {
+        return DB::table('submissions')->where('submission_id', $submissionId)
+            ->where('context_id', $contextId)
+            ->lockForUpdate()->first(['submission_progress', 'stage_id', 'status', 'date_submitted']);
+    }
+
     public function returnToAuthor(
         int $id,
         Context $context,
@@ -92,8 +99,7 @@ final class ReturnSubmission
         string $revision
     ): string {
         $result = DB::transaction(function () use ($id, $context, $editor, $reason, $revision) {
-            $row = DB::table('submissions')->where('submission_id', $id)
-                ->where('context_id', $context->getId())->lockForUpdate()->first(['submission_id']);
+            $row = self::lockSubmission($id, $context->getId());
             $submission = $row ? Repo::submission()->get($id) : null;
             if (!$submission || !$this->canEdit($submission, $context, $editor) || !$this->canReturn($submission)) {
                 return 'unavailable';
