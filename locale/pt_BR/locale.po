@@ -1,0 +1,51 @@
+msgid ""
+msgstr ""
+"Language: pt_BR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "plugins.generic.returnSubmission.name"
+msgstr "Devolução de submissões para correção"
+
+msgid "plugins.generic.returnSubmission.description"
+msgstr "Permite que a equipe editorial devolva uma submissão à pessoa que a enviou para correções antes da avaliação."
+
+msgid "plugins.generic.returnSubmission.action"
+msgstr "Devolver para correção"
+
+msgid "plugins.generic.returnSubmission.confirmation"
+msgstr "A submissão será reaberta para a pessoa que a enviou. Ela receberá suas orientações por e-mail."
+
+msgid "plugins.generic.returnSubmission.reason"
+msgstr "Correções solicitadas"
+
+msgid "plugins.generic.returnSubmission.history"
+msgstr "Submissão devolvida para correção. Data do envio anterior: {$date}. Orientações: {$reason}"
+
+msgid "plugins.generic.returnSubmission.returned"
+msgstr "A submissão foi devolvida para correção."
+
+msgid "plugins.generic.returnSubmission.mailFailed"
+msgstr "A submissão foi devolvida, mas o e-mail não pôde ser enviado. Entre em contato com a pessoa que fez o envio."
+
+msgid "plugins.generic.returnSubmission.unavailable"
+msgstr "Esta submissão já não pode ser devolvida para correção."
+
+msgid "plugins.generic.returnSubmission.noSubmitter"
+msgstr "Não foi possível identificar quem enviou a submissão. Ela permanece na fila editorial."
+
+msgid "plugins.generic.returnSubmission.invalidToken"
+msgstr "A sessão do formulário expirou. Recarregue a página e tente novamente."
+
+msgid "plugins.generic.returnSubmission.invalidReason"
+msgstr "Informe as correções solicitadas em até 2.000 caracteres."
+
+msgid "plugins.generic.returnSubmission.email.subject"
+msgstr "Sua submissão foi devolvida para correção"
+
+msgid "plugins.generic.returnSubmission.email.body"
+msgstr ""
+"Sua submissão foi devolvida para correção.\n\n"
+"Correções solicitadas:\n{$reason}\n\n"
+"Abra a submissão, faça as correções e envie novamente:\n{$url}"

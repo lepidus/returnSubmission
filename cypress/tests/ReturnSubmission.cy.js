@@ -1,0 +1,120 @@
+// Uses submission 4 and author cmontgomerie from the PKP publicknowledge dataset.
+const journal = '/index.php/publicknowledge';
+const api = journal + '/api/v1';
+const title = 'Computer Skill Requirements for New and Existing Teachers';
+const label = 'Return for corrections';
+const submissionId = 4;
+const reason = 'Please verify the manuscript metadata.';
+
+function editorialStats() {
+    return cy.request(api + '/stats/editorial').its('body').then((metrics) => {
+        const values = Object.fromEntries(metrics.map(({key, value}) => [key, Number(value)]));
+        expect(values.submissionsReceived).to.be.an('number').and.not.be.NaN;
+        expect(values.submissionsDeclinedDeskReject).to.be.an('number').and.not.be.NaN;
+        return [values.submissionsReceived, values.submissionsDeclinedDeskReject];
+    });
+}
+
+describe('Return a manuscript before review', function () {
+    it('reopens the same submission for its submitting author and removes it from received statistics', function () {
+        cy.login('dbarnes', null, 'publicknowledge');
+        cy.visit(journal + '/en/management/settings/website');
+        cy.get('#plugins-button').click();
+        cy.contains('tr', 'Return Submissions for Corrections').find('input[type=checkbox]').then(($checkbox) => {
+            if (!$checkbox.prop('checked')) {
+                cy.wrap($checkbox).check();
+                cy.contains('tr', 'Return Submissions for Corrections').find('input[type=checkbox]').should('be.checked');
+            }
+        });
+
+        editorialStats().as('beforeReturn');
+        cy.request(api + '/submissions/' + submissionId).its('body').as('receivedSubmission');
+        cy.visit(journal + '/en/dashboard/editorial?workflowSubmissionId=' + submissionId);
+        cy.contains('a', label).click();
+        cy.contains('h1', label).should('be.visible');
+        cy.contains(title).should('be.visible');
+        cy.get('form:has(#return-submission-reason)').then(($form) => {
+            cy.wrap($form.attr('action')).as('returnUrl');
+            cy.wrap($form.find('[name=csrfToken]').val(), {log: false}).as('editorToken');
+            cy.wrap($form.find('[name=revision]').val()).as('revision');
+        });
+
+        // An invalid form session or missing instructions cannot return a submission.
+        cy.get('@returnUrl').then((url) => {
+            cy.request({method: 'POST', url, form: true, body: {reason}, failOnStatusCode: false, log: false})
+                .its('status').should('eq', 403);
+            cy.get('@editorToken').then((csrfToken) => {
+                cy.request({
+                    method: 'POST', url, form: true, body: {csrfToken, reason: ' '},
+                    failOnStatusCode: false, log: false,
+                }).its('status').should('eq', 400);
+            });
+        });
+
+        cy.get('#return-submission-reason').type(reason);
+        cy.get('form:has(#return-submission-reason)').contains('button', label).click();
+        cy.location('pathname').should('not.include', '/returnsubmission/');
+        cy.get('@receivedSubmission').then((original) => {
+            cy.request(api + '/submissions/' + submissionId).its('body').should((draft) => {
+                expect(draft.id).eq(original.id);
+                expect(draft.currentPublicationId).eq(original.currentPublicationId);
+                expect(draft.submissionProgress).to.be.ok;
+                expect(draft.dateSubmitted).to.be.null;
+            });
+        });
+        cy.get('@beforeReturn').then(([received, deskRejected]) => {
+            editorialStats().should('deep.equal', [received - 1, deskRejected]);
+        });
+
+        // Repeating the editorial action leaves the manuscript in its existing draft.
+        cy.get('@returnUrl').then((url) => cy.get('@editorToken').then((csrfToken) => {
+            cy.get('@revision').then((revision) => {
+                cy.request({
+                    method: 'POST', url, form: true, body: {csrfToken, reason, revision},
+                    failOnStatusCode: false, log: false,
+                }).its('status').should('eq', 409);
+            });
+        }));
+
+        const mailpitUrl = Cypress.env('MAILPIT_URL');
+        cy.request(mailpitUrl + '/api/v1/search?query=subject:returned').its('body.messages')
+            .then((messages) => {
+                const matching = messages.filter((message) => message.To.some(({Address}) =>
+                    Address === 'cmontgomerie@mailinator.com'));
+                expect(matching).to.have.length(1);
+                return cy.request(mailpitUrl + '/api/v1/message/' + matching[0].ID);
+            })
+            .its('body.Text').should('include', reason)
+            .and('include', '/submission');
+
+        cy.logout();
+        cy.login('cmontgomerie', null, 'publicknowledge');
+        cy.get('@returnUrl').then((url) => {
+            cy.request({url, followRedirect: false, failOnStatusCode: false}).its('status').should('eq', 404);
+        });
+
+        cy.visit(journal + '/en/submission?id=' + submissionId);
+        cy.contains('h1', 'Make a Submission: Details').should('be.visible');
+        cy.get('.submissionWizard__submissionDetails').should('contain', title);
+
+        for (const step of ['files', 'contributors', 'editors', 'review']) {
+            cy.get('.submissionWizard__footer').contains('button', 'Continue').click();
+            cy.location('hash').should('eq', '#' + step);
+        }
+        cy.get('.submissionWizard__footer').contains('button', 'Submit').click();
+        cy.get('[role=dialog]').contains('button', 'Submit').click();
+        cy.contains('h1', 'Submission complete').should('be.visible');
+        cy.logout();
+        cy.login('dbarnes', null, 'publicknowledge');
+        cy.get('@receivedSubmission').then((original) => {
+            cy.request(api + '/submissions/' + submissionId).its('body').should((resubmitted) => {
+                expect(resubmitted.id).eq(original.id);
+                expect(resubmitted.currentPublicationId).eq(original.currentPublicationId);
+                expect(Date.parse(resubmitted.dateSubmitted)).to.be.greaterThan(Date.parse(original.dateSubmitted));
+            });
+        });
+        cy.get('@beforeReturn').then((values) => {
+            editorialStats().should('deep.equal', values);
+        });
+    });
+});

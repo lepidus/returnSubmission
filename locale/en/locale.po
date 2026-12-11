@@ -1,0 +1,51 @@
+msgid ""
+msgstr ""
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "plugins.generic.returnSubmission.name"
+msgstr "Return Submissions for Corrections"
+
+msgid "plugins.generic.returnSubmission.description"
+msgstr "Allows editors to return a submission to the submitting author for corrections before review."
+
+msgid "plugins.generic.returnSubmission.action"
+msgstr "Return for corrections"
+
+msgid "plugins.generic.returnSubmission.confirmation"
+msgstr "This will reopen the submission for the submitting author. They will receive your instructions by email."
+
+msgid "plugins.generic.returnSubmission.reason"
+msgstr "Corrections requested"
+
+msgid "plugins.generic.returnSubmission.history"
+msgstr "Returned for corrections. Previous submission date: {$date}. Instructions: {$reason}"
+
+msgid "plugins.generic.returnSubmission.returned"
+msgstr "The submission was returned for corrections."
+
+msgid "plugins.generic.returnSubmission.mailFailed"
+msgstr "The submission was returned, but the email could not be sent. Contact the submitting author directly."
+
+msgid "plugins.generic.returnSubmission.unavailable"
+msgstr "This submission is no longer eligible to be returned for corrections."
+
+msgid "plugins.generic.returnSubmission.noSubmitter"
+msgstr "The submitting author could not be identified. The submission was left in the editorial queue."
+
+msgid "plugins.generic.returnSubmission.invalidToken"
+msgstr "The form session is no longer valid. Reload the page and try again."
+
+msgid "plugins.generic.returnSubmission.invalidReason"
+msgstr "Enter the corrections requested in up to 2,000 characters."
+
+msgid "plugins.generic.returnSubmission.email.subject"
+msgstr "Your submission was returned for corrections"
+
+msgid "plugins.generic.returnSubmission.email.body"
+msgstr ""
+"Your submission was returned for corrections.\n\n"
+"Corrections requested:\n{$reason}\n\n"
+"Open the submission, make the corrections and submit it again:\n{$url}"

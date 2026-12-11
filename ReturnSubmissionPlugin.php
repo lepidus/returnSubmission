@@ -1,0 +1,90 @@
+<?php
+
+declare(strict_types=1);
+
+namespace APP\plugins\generic\returnSubmission;
+
+use APP\core\Application;
+use APP\plugins\generic\returnSubmission\classes\ReturnSubmissionHandler;
+use APP\template\TemplateManager;
+use PKP\plugins\GenericPlugin;
+use PKP\plugins\Hook;
+use PKP\security\Role;
+
+class ReturnSubmissionPlugin extends GenericPlugin
+{
+    public function register($category, $path, $mainContextId = null)
+    {
+        if (!parent::register($category, $path, $mainContextId)) {
+            return false;
+        }
+
+        if ($this->getEnabled($mainContextId) && !Application::isUnderMaintenance()) {
+            Hook::add('LoadHandler', $this->loadHandler(...));
+            Hook::add('TemplateManager::display', $this->loadWorkflowAction(...));
+        }
+
+        return true;
+    }
+
+    public function getDisplayName(): string
+    {
+        return __('plugins.generic.returnSubmission.name');
+    }
+
+    public function getDescription(): string
+    {
+        return __('plugins.generic.returnSubmission.description');
+    }
+
+    public function loadHandler(string $hookName, array $args): bool
+    {
+        if ($args[0] !== 'returnsubmission' || $args[1] !== 'index') {
+            return false;
+        }
+
+        $args[3] = new ReturnSubmissionHandler($this);
+        return true;
+    }
+
+    public function loadWorkflowAction(string $hookName, array $args): bool
+    {
+        [$templateManager, $template] = $args;
+        if ($template !== 'dashboard/editors.tpl') {
+            return false;
+        }
+
+        $request = Application::get()->getRequest();
+        $context = $request->getContext();
+        $user = $request->getUser();
+        $editorRoles = [Role::ROLE_ID_MANAGER, Role::ROLE_ID_SUB_EDITOR];
+        if (!$context || !$user || !$user->hasRole($editorRoles, $context->getId())) {
+            return false;
+        }
+
+        $options = [
+            'url' => $request->url(null, 'returnsubmission', 'index', ['__submissionId__']),
+            'label' => __('plugins.generic.returnSubmission.action'),
+            'stageId' => WORKFLOW_STAGE_ID_SUBMISSION,
+            'queued' => \PKP\submission\PKPSubmission::STATUS_QUEUED,
+            'managerRole' => Role::ROLE_ID_MANAGER,
+            'manager' => $user->hasRole([Role::ROLE_ID_MANAGER], $context->getId()),
+            'subEditorRole' => Role::ROLE_ID_SUB_EDITOR,
+        ];
+        $config = json_encode(
+            $options,
+            JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_THROW_ON_ERROR
+        );
+        $settings = ['contexts' => ['backend'], 'priority' => TemplateManager::STYLE_SEQUENCE_LAST];
+        $templateManager->addJavaScript('ReturnSubmissionConfig', 'window.returnSubmission = ' . $config . ';', [
+            'inline' => true,
+        ] + $settings);
+        $templateManager->addJavaScript(
+            'ReturnSubmissionWorkflow',
+            $request->getBaseUrl() . '/' . $this->getPluginPath() . '/assets/workflow.js',
+            $settings
+        );
+
+        return false;
+    }
+}
