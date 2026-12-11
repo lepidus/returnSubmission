@@ -14,6 +14,9 @@ msgstr "Permite que a equipe editorial devolva uma submissão à pessoa que a en
 msgid "plugins.generic.returnSubmission.action"
 msgstr "Devolver para correção"
 
+msgid "plugins.generic.returnSubmission.decisionUnavailable"
+msgstr "A submissão mudou. Reabra o fluxo editorial antes de registrar uma decisão."
+
 msgid "plugins.generic.returnSubmission.confirmation"
 msgstr "A submissão será reaberta para a pessoa que a enviou. Ela receberá suas orientações por e-mail."
 

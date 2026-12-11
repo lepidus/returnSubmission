@@ -13,6 +13,7 @@ class ReturnSubmissionPlugin extends GenericPlugin
 
         if ($this->getEnabled($mainContextId)) {
             HookRegistry::register('LoadHandler', [$this, 'loadHandler']);
+            HookRegistry::register('LoadComponentHandler', [$this, 'loadDecisionHandler']);
             HookRegistry::register('Template::Workflow', [$this, 'addWorkflowAction']);
         }
         return true;
@@ -21,6 +22,20 @@ class ReturnSubmissionPlugin extends GenericPlugin
     public function getDisplayName(): string
     {
         return __('plugins.generic.returnSubmission.name');
+    }
+
+    public function loadDecisionHandler(string $hookName, array $args): bool
+    {
+        [$component, $operation] = $args;
+        if (
+            $component !== 'modals.editorDecision.EditorDecisionHandler'
+            || !in_array($operation, ['saveExternalReview', 'savePromote', 'saveSendReviews'], true)
+        ) {
+            return false;
+        }
+
+        $args[0] = 'plugins.generic.returnSubmission.classes.ReturnSubmissionDecisionHandler';
+        return true;
     }
 
     public function getDescription(): string

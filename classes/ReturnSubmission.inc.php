@@ -66,6 +66,13 @@ final class ReturnSubmission
         return hash('sha256', $submission->getDateSubmitted() . ':' . $lastReturn);
     }
 
+    public static function lockSubmission(int $submissionId, int $contextId): ?object
+    {
+        return Capsule::table('submissions')->where('submission_id', $submissionId)
+            ->where('context_id', $contextId)
+            ->lockForUpdate()->first(['submission_progress', 'stage_id', 'status', 'date_submitted']);
+    }
+
     public function returnToAuthor(
         int $id,
         Context $context,
@@ -74,8 +81,7 @@ final class ReturnSubmission
         string $revision
     ): string {
         $result = Capsule::connection()->transaction(function () use ($id, $context, $editor, $reason, $revision) {
-            $row = Capsule::table('submissions')->where('submission_id', $id)
-                ->where('context_id', $context->getId())->lockForUpdate()->first(['submission_id']);
+            $row = self::lockSubmission($id, (int) $context->getId());
             $dao = DAORegistry::getDAO('SubmissionDAO');
             $submission = $row ? $dao->getById($id) : null;
             if (!$submission || !$this->canEdit($submission, $context, $editor) || !$this->canReturn($submission)) {
