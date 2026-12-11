@@ -68,13 +68,20 @@ final class ReturnSubmission
 
     public function revision(Submission $submission): string
     {
+        $lastReturn = self::lastReturnId($submission->getId());
+
+        return hash('sha256', $submission->getData('dateSubmitted') . ':' . $lastReturn);
+    }
+
+    public static function lastReturnId(int $submissionId): ?int
+    {
         $lastReturn = DB::table('event_log')
             ->where('assoc_type', Application::ASSOC_TYPE_SUBMISSION)
-            ->where('assoc_id', $submission->getId())
+            ->where('assoc_id', $submissionId)
             ->where('event_type', self::RETURNED_EVENT)
             ->max('log_id');
 
-        return hash('sha256', $submission->getData('dateSubmitted') . ':' . $lastReturn);
+        return $lastReturn === null ? null : (int) $lastReturn;
     }
 
     public function returnToAuthor(

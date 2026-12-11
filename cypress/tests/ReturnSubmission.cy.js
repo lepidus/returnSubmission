@@ -5,6 +5,7 @@ const title = 'Computer Skill Requirements for New and Existing Teachers';
 const label = 'Return for corrections';
 const submissionId = 4;
 const reason = 'Please verify the manuscript metadata.';
+const coverNote = 'Thank you for considering this submission.';
 
 function editorialStats() {
     return cy.request(api + '/stats/editorial').its('body').then((metrics) => {
@@ -13,6 +14,43 @@ function editorialStats() {
         expect(values.submissionsDeclinedDeskReject).to.be.an('number').and.not.be.NaN;
         return [values.submissionsReceived, values.submissionsDeclinedDeskReject];
     });
+}
+
+function completeSubmission(commentsForTheEditor) {
+    for (const step of ['files', 'contributors', 'editors', 'review']) {
+        const savingCoverNote = step === 'review' && commentsForTheEditor;
+        if (savingCoverNote) {
+            cy.intercept({method: /^(POST|PUT)$/, pathname: '**/submissions/' + submissionId}).as('saveCoverNote');
+            cy.setTinyMceContent('commentsForTheEditors-commentsForTheEditors-control', commentsForTheEditor);
+        }
+        cy.get('.submissionWizard__footer').contains('button', 'Continue').click();
+        if (savingCoverNote) {
+            cy.wait('@saveCoverNote').its('response.statusCode').should('eq', 200);
+        }
+        cy.location('hash').should('eq', '#' + step);
+    }
+    cy.get('.submissionWizard__footer').contains('button', 'Submit').click();
+    cy.get('[role=dialog]').contains('button', 'Submit').click();
+    cy.contains('h1', 'Submission complete').should('be.visible');
+}
+
+function coverNoteDiscussions() {
+    return cy.contains('h4', 'Pre-Review Discussions')
+        .parents('.pkp_controllers_grid')
+        .find('a:contains("Comments for the Editor")');
+}
+
+function returnAndReopenAuthorDraft() {
+    cy.visit(journal + '/en/dashboard/editorial?workflowSubmissionId=' + submissionId);
+    cy.contains('a', label).click();
+    cy.get('#return-submission-reason').type(reason);
+    cy.get('form:has(#return-submission-reason)').contains('button', label).click();
+    cy.location('pathname').should('include', '/dashboard/editorial');
+    cy.logout();
+    cy.login('cmontgomerie', null, 'publicknowledge');
+    cy.location('pathname').should('include', '/dashboard/mySubmissions');
+    cy.visit(journal + '/en/submission?id=' + submissionId);
+    cy.contains('h1', 'Make a Submission: Details').should('be.visible');
 }
 
 describe('Return a manuscript before review', function () {
@@ -101,13 +139,9 @@ describe('Return a manuscript before review', function () {
         cy.contains('h1', 'Make a Submission: Details').should('be.visible');
         cy.get('.submissionWizard__submissionDetails').should('contain', title);
 
-        for (const step of ['files', 'contributors', 'editors', 'review']) {
-            cy.get('.submissionWizard__footer').contains('button', 'Continue').click();
-            cy.location('hash').should('eq', '#' + step);
-        }
-        cy.get('.submissionWizard__footer').contains('button', 'Submit').click();
-        cy.get('[role=dialog]').contains('button', 'Submit').click();
-        cy.contains('h1', 'Submission complete').should('be.visible');
+        completeSubmission(coverNote);
+        cy.contains('a', 'Review this submission').click();
+        coverNoteDiscussions().should('have.length', 1);
         cy.logout();
         cy.login('dbarnes', null, 'publicknowledge');
         cy.location('pathname').should('include', '/dashboard/editorial');
@@ -121,5 +155,23 @@ describe('Return a manuscript before review', function () {
         cy.get('@beforeReturn').then((values) => {
             editorialStats().should('deep.equal', values);
         });
+
+        // Returning and resubmitting the same cover note keeps its existing discussion.
+        returnAndReopenAuthorDraft();
+        completeSubmission();
+        cy.contains('a', 'Review this submission').click();
+        coverNoteDiscussions().should('have.length', 1).click();
+        cy.get('#queryNotesGrid .gridCellContainer').should('contain', coverNote);
+
+        // A revised cover note opens a new discussion and preserves the previous one.
+        cy.logout();
+        cy.login('dbarnes', null, 'publicknowledge');
+        cy.location('pathname').should('include', '/dashboard/editorial');
+        returnAndReopenAuthorDraft();
+        const revisedCoverNote = 'I have addressed the editor’s requested changes.';
+        completeSubmission(revisedCoverNote);
+        cy.contains('a', 'Review this submission').click();
+        coverNoteDiscussions().should('have.length', 2).last().click();
+        cy.get('#queryNotesGrid .gridCellContainer').should('contain', revisedCoverNote);
     });
 });
