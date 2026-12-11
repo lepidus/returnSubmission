@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace APP\plugins\generic\returnSubmission;
 
 use APP\core\Application;
+use APP\plugins\generic\returnSubmission\classes\ReturnNotification;
 use APP\plugins\generic\returnSubmission\classes\ReturnSubmissionHandler;
 use APP\template\TemplateManager;
+use Illuminate\Mail\Events\MessageSent;
+use Illuminate\Support\Facades\Event;
 use PKP\plugins\GenericPlugin;
 use PKP\plugins\Hook;
 use PKP\security\Role;
@@ -22,6 +25,7 @@ class ReturnSubmissionPlugin extends GenericPlugin
         if ($this->getEnabled($mainContextId) && !Application::isUnderMaintenance()) {
             Hook::add('LoadHandler', $this->loadHandler(...));
             Hook::add('TemplateManager::display', $this->loadWorkflowAction(...));
+            Event::listen(MessageSent::class, ReturnNotification::confirmSend(...));
         }
 
         return true;

@@ -8,12 +8,10 @@ use APP\core\Application;
 use APP\facades\Repo;
 use APP\submission\Submission;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Mail;
 use PKP\context\Context;
 use PKP\core\Core;
 use PKP\db\DAORegistry;
 use PKP\log\event\PKPSubmissionEventLogEntry;
-use PKP\mail\Mailable;
 use PKP\security\Role;
 use PKP\security\Validation;
 use PKP\stageAssignment\StageAssignment;
@@ -132,21 +130,7 @@ final class ReturnSubmission
             'reason' => $reason,
             'url' => Repo::submission()->getUrlSubmissionWizard($context, $id),
         ], $locale);
-        try {
-            Mail::send(
-                ['raw' => $body],
-                [Mailable::DATA_KEY_CONTEXT => $context],
-                function ($message) use ($context, $result, $subject) {
-                    $message->from($context->getData('contactEmail'), $context->getData('contactName'))
-                        ->to($result->getEmail(), $result->getFullName())
-                        ->subject($subject);
-                }
-            );
-        } catch (\Exception $exception) {
-            return 'mailFailed';
-        }
-
-        return 'returned';
+        return (new ReturnNotification())->send($context, $result, $subject, $body) ? 'returned' : 'mailFailed';
     }
 
     private function findSubmitter(int $submissionId): ?User
