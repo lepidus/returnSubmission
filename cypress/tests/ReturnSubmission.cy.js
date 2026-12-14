@@ -163,7 +163,7 @@ describe('Return a manuscript before review', function () {
             .then((html) => {
                 const message = new DOMParser().parseFromString(html, 'text/html');
                 const link = message.querySelector('a[href*="/submission?"]');
-                expect(link).to.exist;
+                expect(link).to.not.equal(null);
                 expect(new URL(link.href).searchParams.get('id')).to.equal(String(submissionId));
                 expect(link.textContent).to.equal(link.href);
             });
