@@ -24,7 +24,7 @@ msgid "plugins.generic.returnSubmission.reason"
 msgstr "Correções solicitadas"
 
 msgid "plugins.generic.returnSubmission.history"
-msgstr "Submissão devolvida para correção. Data do envio anterior: {$date}. Orientações: {$reason}"
+msgstr "Submissão devolvida para correção. Data do envio anterior: {$date}."
 
 msgid "plugins.generic.returnSubmission.returned"
 msgstr "A submissão foi devolvida para correção."
@@ -42,13 +42,4 @@ msgid "plugins.generic.returnSubmission.invalidToken"
 msgstr "A sessão do formulário expirou. Recarregue a página e tente novamente."
 
 msgid "plugins.generic.returnSubmission.invalidReason"
-msgstr "Informe as correções solicitadas em até 2.000 caracteres."
-
-msgid "plugins.generic.returnSubmission.email.subject"
-msgstr "Sua submissão foi devolvida para correção"
-
-msgid "plugins.generic.returnSubmission.email.body"
-msgstr ""
-"Sua submissão foi devolvida para correção.\n\n"
-"Correções solicitadas:\n{$reason}\n\n"
-"Abra a submissão, faça as correções e envie novamente:\n{$url}"
+msgstr "Confira o assunto, a mensagem, os endereços e os anexos."

@@ -95,10 +95,10 @@ final class ReturnSubmission
         int $id,
         Context $context,
         User $editor,
-        string $reason,
+        array $email,
         string $revision
     ): string {
-        $result = DB::transaction(function () use ($id, $context, $editor, $reason, $revision) {
+        $result = DB::transaction(function () use ($id, $context, $editor, $revision) {
             $row = self::lockSubmission($id, $context->getId());
             $submission = $row ? Repo::submission()->get($id) : null;
             if (!$submission || !$this->canEdit($submission, $context, $editor) || !$this->canReturn($submission)) {
@@ -116,7 +116,6 @@ final class ReturnSubmission
 
             $message = __('plugins.generic.returnSubmission.history', [
                 'date' => $submission->getData('dateSubmitted'),
-                'reason' => $reason,
             ]);
 
             Repo::submission()->edit($submission, ['submissionProgress' => 'details', 'dateSubmitted' => null]);
@@ -130,20 +129,14 @@ final class ReturnSubmission
                 'message' => $message,
             ]));
 
-            return $submitter;
+            return $submission;
         });
 
         if (is_string($result)) {
             return $result;
         }
 
-        $locale = $context->getPrimaryLocale();
-        $subject = __('plugins.generic.returnSubmission.email.subject', [], $locale);
-        $body = __('plugins.generic.returnSubmission.email.body', [
-            'reason' => $reason,
-            'url' => Repo::submission()->getUrlSubmissionWizard($context, $id),
-        ], $locale);
-        return (new ReturnNotification())->send($context, $result, $subject, $body) ? 'returned' : 'mailFailed';
+        return (new ReturnNotification())->notify($context, $result, $editor, $email) ? 'returned' : 'mailFailed';
     }
 
     private function findSubmitter(int $submissionId): ?User

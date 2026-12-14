@@ -9,14 +9,27 @@ require_once dirname(__DIR__) . '/classes/ReturnRequest.php';
 
 final class ReturnRequestTest extends TestCase
 {
-    public function testRequiresAnInstructionForTheSubmittingAuthor(): void
+    public function testReadsTheEditorialComposerWithoutTrustingPostedRecipients(): void
     {
-        self::assertNull(ReturnRequest::normalizeReason(" \n "));
-        self::assertNull(ReturnRequest::normalizeReason(['not a text value']));
-        self::assertNull(ReturnRequest::normalizeReason("invalid\0reason"));
-        self::assertNull(ReturnRequest::normalizeReason(str_repeat('a', 2001)));
-        self::assertSame('Please replace the file.', ReturnRequest::normalizeReason(" Please replace the file. \n"));
-        self::assertSame('0', ReturnRequest::normalizeReason('0'));
+        $data = [
+            'subject' => 'Corrections',
+            'body' => '<p>Fix the title</p>',
+            'locale' => 'en',
+            'cc' => 'one@example.org, two@example.org',
+            'bcc' => '',
+            'attachments' => [],
+            'recipients' => [42],
+        ];
+        $action = ReturnRequest::emailAction(json_encode($data), ['en']);
+        self::assertSame(['one@example.org', 'two@example.org'], $action['cc']);
+        self::assertSame([], $action['bcc']);
+        self::assertSame($data['body'], $action['body']);
+        self::assertArrayNotHasKey('recipients', $action);
+        self::assertNull(ReturnRequest::emailAction(json_encode($data), ['pt_BR']));
+        $data['body'] = str_repeat('a', 2001);
+        self::assertNotNull(ReturnRequest::emailAction(json_encode($data), ['en']));
+        $data['body'] = '<p>&nbsp;</p>';
+        self::assertNull(ReturnRequest::emailAction(json_encode($data), ['en']));
     }
 
     public function testOnlyACompletedSubmissionInInitialEditorialScreeningCanBeReturned(): void

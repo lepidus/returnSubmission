@@ -40,11 +40,25 @@ function coverNoteDiscussions() {
         .find('a:contains("Comments for the Editor")');
 }
 
+function composeCorrections() {
+    cy.get('#notifyAuthors-subject').should('have.value', 'Your submission was returned for corrections');
+    cy.get('.composer__loadingTemplateMask').should('not.exist');
+    cy.get('#return-submission [name=email]').should(($field) => {
+        expect(JSON.parse($field.val()).body).to.include('Corrections requested');
+    });
+    cy.get('#notifyAuthors-body-control_ifr').its('0.contentDocument.body')
+        .should('contain.text', 'Corrections requested')
+        .then(cy.wrap).type('{ctrl+end}{enter}' + reason);
+    cy.get('#return-submission [name=email]').should(($field) => {
+        expect(JSON.parse($field.val()).body).to.include(reason);
+    }).invoke('val').as('email', {type: 'static'});
+}
+
 function returnAndReopenAuthorDraft() {
     cy.visit(journal + '/en/dashboard/editorial?workflowSubmissionId=' + submissionId);
     cy.contains('a', label).click();
-    cy.get('#return-submission-reason').type(reason);
-    cy.get('form:has(#return-submission-reason)').contains('button', label).click();
+    composeCorrections();
+    cy.get('#return-submission').contains('button', label).click();
     cy.location('pathname').should('include', '/dashboard/editorial');
     cy.logout();
     cy.login('cmontgomerie', null, 'publicknowledge');
@@ -77,13 +91,13 @@ describe('Return a manuscript before review', function () {
         });
         cy.contains('.app__page--decision .app__pageHeading', label).should('be.visible');
         cy.contains('.app__breadcrumbs a', title).should('be.visible');
-        cy.get('form:has(#return-submission-reason)').within(() => {
-            cy.contains('h2', 'Send Email').should('be.visible');
+        cy.contains('h2', 'Notify Authors').should('be.visible');
+        cy.get('#return-submission').within(() => {
             cy.contains('a', 'Cancel').click();
         });
         cy.location('pathname').should('include', '/dashboard/editorial');
         cy.get('[data-cy=workflow-action-items]').contains('a', label).click();
-        cy.get('form:has(#return-submission-reason)').then(($form) => {
+        cy.get('#return-submission').then(($form) => {
             cy.wrap($form.attr('action')).as('returnUrl');
             cy.wrap($form.find('[name=csrfToken]').val(), {log: false}).as('editorToken');
             cy.wrap($form.find('[name=revision]').val()).as('revision');
@@ -101,8 +115,8 @@ describe('Return a manuscript before review', function () {
             });
         });
 
-        cy.get('#return-submission-reason').type(reason);
-        cy.get('form:has(#return-submission-reason)').contains('button', label).click();
+        composeCorrections();
+        cy.get('#return-submission').contains('button', label).click();
         cy.location('pathname').should('not.include', '/returnsubmission/');
         cy.get('@receivedSubmission').then((original) => {
             cy.request(api + '/submissions/' + submissionId).its('body').should((draft) => {
@@ -118,12 +132,12 @@ describe('Return a manuscript before review', function () {
 
         // Repeating the editorial action leaves the manuscript in its existing draft.
         cy.get('@returnUrl').then((url) => cy.get('@editorToken').then((csrfToken) => {
-            cy.get('@revision').then((revision) => {
+            cy.get('@revision').then((revision) => cy.get('@email').then((email) => {
                 cy.request({
-                    method: 'POST', url, form: true, body: {csrfToken, reason, revision},
+                    method: 'POST', url, form: true, body: {csrfToken, email, revision},
                     failOnStatusCode: false, log: false,
                 }).its('status').should('eq', 409);
-            });
+            }));
         }));
 
         const mailpitUrl = Cypress.env('MAILPIT_URL');
@@ -134,7 +148,7 @@ describe('Return a manuscript before review', function () {
                 expect(matching).to.have.length(1);
                 return cy.request(mailpitUrl + '/api/v1/message/' + matching[0].ID);
             })
-            .its('body.Text').should('include', reason)
+            .its('body.HTML').should('include', reason)
             .and('include', '/submission');
 
         cy.logout();
