@@ -105,7 +105,7 @@ describe('Return a manuscript before review', function () {
             })
             .its('body.HTML').should('include', reason).then((html) => {
                 const message = new DOMParser().parseFromString(html, 'text/html');
-                const link = message.querySelector('a[href*="/submission/wizard/4"]');
+                const link = message.querySelector('a[href*="/submission/wizard/1"]');
                 expect(link).to.not.equal(null);
                 expect(new URL(link.href).searchParams.get('submissionId')).to.equal(String(submissionId));
             });
@@ -119,8 +119,18 @@ describe('Return a manuscript before review', function () {
             requestFromBrowser(url).its('status').should('eq', 404);
         });
 
-        cy.visit(journal + '/submission/wizard/4?submissionId=' + submissionId);
-        cy.get('#submitStep4Form [name=submissionId]').should('have.value', String(submissionId));
+        cy.visit(journal + '/submission/wizard/1?submissionId=' + submissionId);
+        cy.get('#submitStep1Form [name=submissionId]').should('have.value', String(submissionId));
+        cy.get('#submitStep1Form').within(() => {
+            cy.get('input[type=checkbox]:visible')
+                .filter('[id^=checklist-], [name=userGroupId], [name=privacyConsent], [name=copyrightNoticeAgree]')
+                .check();
+        });
+        for (const step of [1, 2, 3]) {
+            cy.get('#submitStep' + step + 'Form').contains('button', 'Save and continue').click();
+            cy.get('#submitStep' + (step + 1) + 'Form [name=submissionId]')
+                .should('have.value', String(submissionId));
+        }
         cy.get('#submitStep4Form').contains('button', 'Finish Submission').click();
         cy.get('button.pkpModalConfirmButton').click();
         cy.contains('h2', 'Submission complete').should('be.visible');
@@ -141,7 +151,7 @@ describe('Return a manuscript before review', function () {
         });
         cy.logout();
         cy.login('cmontgomerie', null, 'publicknowledge');
-        cy.visit(journal + '/submission/wizard/4?submissionId=' + submissionId);
-        cy.get('#submitStep4Form [name=submissionId]').should('have.value', String(submissionId));
+        cy.visit(journal + '/submission/wizard/1?submissionId=' + submissionId);
+        cy.get('#submitStep1Form [name=submissionId]').should('have.value', String(submissionId));
     });
 });

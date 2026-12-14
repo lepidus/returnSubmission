@@ -8,6 +8,7 @@ import('lib.pkp.classes.log.PKPSubmissionEventLogEntry');
 
 final class ReturnSubmission
 {
+    private const RETURN_STEP = 1;
     private const RETURNED_EVENT = 0x10000050;
 
     public function canEdit(Submission $submission, Context $context, User $user): bool
@@ -100,7 +101,7 @@ final class ReturnSubmission
             $message = __('plugins.generic.returnSubmission.history', [
                 'date' => $submission->getDateSubmitted(),
             ]);
-            $submission->setSubmissionProgress(4);
+            $submission->setSubmissionProgress(self::RETURN_STEP);
             $submission->setDateSubmitted(null);
             $submission->stampLastActivity();
             $submission->stampModified();
@@ -162,7 +163,7 @@ final class ReturnSubmission
         }
         $mail->assignParams([
             'authorName' => htmlspecialchars($submission->getAuthorString()),
-            'submissionUrl' => $request->url(null, 'submission', 'wizard', [4], [
+            'submissionUrl' => $request->url(null, 'submission', 'wizard', [self::RETURN_STEP], [
                 'submissionId' => $submission->getId(),
             ]),
             'editorialContactSignature' => strip_tags($editor->getContactSignature(), '<br>'),
