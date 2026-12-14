@@ -22,13 +22,15 @@ php lib/pkp/tools/installPluginVersion.php plugins/generic/returnSubmission/vers
 
 ## Instruções de uso
 
-1. No fluxo editorial, abra uma submissão que ainda esteja na etapa **Submissão**.
-2. No grupo de ações editoriais, selecione **Devolver para correção**, revise a mensagem e mantenha o link para a primeira etapa do formulário. Para devolver sem notificar os autores, selecione **Não enviar email ao autor**.
-3. Confirme a devolução. Se o envio estiver selecionado, o OJS enviará a mensagem aos autores da publicação. A pessoa que fez a submissão retoma o formulário na etapa **Início**, revisa os arquivos e os metadados e confirma o reenvio.
+1. Na etapa **Submissão**, selecione **Devolver para correção**.
 
-Editores do periódico e editores de seção responsáveis pela submissão podem usar a ação conforme suas permissões editoriais. A devolução fica disponível antes da primeira decisão editorial ou rodada de avaliação.
+   ![Botão Devolver para correção nas ações editoriais](images/return-pt_BR-action.png)
 
-O OJS mantém o mesmo registro, arquivos e metadados. O histórico editorial guarda a data do envio anterior e registra os e-mails enviados. Enquanto estiver como rascunho, a submissão sai do total de recebidas. Quando a pessoa conclui o formulário novamente, ela volta a contar no período do novo envio. Aplicam-se as permissões nativas de exclusão de rascunhos.
+2. Descreva os ajustes necessários no e-mail aos autores ou selecione **Não enviar email ao autor** para devolver a submissão sem enviar a mensagem.
+
+   ![Tela de confirmação com o e-mail aos autores](images/return-pt_BR-mail.png)
+
+3. Confirme a devolução. Quem fez a submissão poderá corrigi-la e enviá-la novamente.
 
 ## Testes
 

@@ -22,13 +22,15 @@ php lib/pkp/tools/installPluginVersion.php plugins/generic/returnSubmission/vers
 
 ## Usage
 
-1. In the editorial workflow, open a submission that is still in the **Submission** stage.
-2. Under editorial actions, select **Return for corrections**. Review the message and keep the link to the first step of the submission form. To return the submission without notifying the authors, select **Do not send an email notification**.
-3. Confirm the return. If email notification is enabled, OJS sends the message to the authors of the publication. The submitting author resumes the form at the **Start** step, reviews the files and metadata, and confirms the resubmission.
+1. In the **Submission** stage, select **Return for corrections**.
 
-Journal editors and section editors assigned to the submission can use this action according to their editorial permissions. They can return a submission only before the first editorial decision or the start of the first review round.
+   ![Return for corrections in the editorial actions](docs/images/return-action.png)
 
-OJS keeps the same submission record, files, and metadata. The editorial history records the previous submission date and any emails sent. While the submission is a draft, OJS excludes it from the count of submissions received. When the author completes the form again, OJS counts the submission in the period when it was resubmitted. Standard OJS permissions for deleting drafts apply.
+2. Describe the requested changes in the email to the authors or select **Do not send an email notification** to return the submission without sending the email.
+
+   ![Confirmation screen with the email to the authors](docs/images/return-mail.png)
+
+3. Confirm the return. The author can then make corrections and resubmit.
 
 ## Tests
 
