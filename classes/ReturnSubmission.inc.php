@@ -8,6 +8,7 @@ import('lib.pkp.classes.log.PKPSubmissionEventLogEntry');
 
 final class ReturnSubmission
 {
+    private const RETURN_STEP = 1;
     private const RETURNED_EVENT = 0x10000050;
 
     public function canEdit(Submission $submission, Context $context, User $user): bool
@@ -77,10 +78,10 @@ final class ReturnSubmission
         int $id,
         Context $context,
         User $editor,
-        string $reason,
+        string $body,
         string $revision
     ): string {
-        $result = Capsule::connection()->transaction(function () use ($id, $context, $editor, $reason, $revision) {
+        $result = Capsule::connection()->transaction(function () use ($id, $context, $editor, $revision) {
             $row = self::lockSubmission($id, (int) $context->getId());
             $dao = DAORegistry::getDAO('SubmissionDAO');
             $submission = $row ? $dao->getById($id) : null;
@@ -99,9 +100,8 @@ final class ReturnSubmission
 
             $message = __('plugins.generic.returnSubmission.history', [
                 'date' => $submission->getDateSubmitted(),
-                'reason' => $reason,
             ]);
-            $submission->setSubmissionProgress(4);
+            $submission->setSubmissionProgress(self::RETURN_STEP);
             $submission->setDateSubmitted(null);
             $submission->stampLastActivity();
             $submission->stampModified();
@@ -119,31 +119,56 @@ final class ReturnSubmission
             $entry->setIsTranslated(1);
             $logDao->insertObject($entry);
 
-            return $submitter;
+            return $submission;
         });
 
         if (is_string($result)) {
             return $result;
         }
 
-        $request = Application::get()->getRequest();
-        $locale = $context->getPrimaryLocale();
-        $body = __('plugins.generic.returnSubmission.email.body', [
-            'reason' => $reason,
-            'url' => $request->url(null, 'submission', 'wizard', [4], ['submissionId' => $id]),
-        ], $locale);
-        import('lib.pkp.classes.mail.Mail');
-        $mail = new Mail();
-        $mail->setContentType('text/plain');
-        $mail->setFrom($context->getData('contactEmail'), $context->getData('contactName'));
-        $mail->addRecipient($result->getEmail(), $result->getFullName());
-        $mail->setSubject(__('plugins.generic.returnSubmission.email.subject', [], $locale));
-        $mail->setBody($body);
+        if ($body === '') {
+            return 'returned';
+        }
+
         try {
-            return $mail->send() ? 'returned' : 'mailFailed';
+            $mail = $this->correctionEmail($result, $context, $editor);
+            $mail->setBody($body);
+            foreach ($result->getAuthors() as $author) {
+                $mail->addRecipient($author->getEmail(), $author->getFullName());
+            }
+            DAORegistry::getDAO('SubmissionEmailLogDAO');
+            $mail->setEventType(SUBMISSION_EMAIL_EDITOR_NOTIFY_AUTHOR);
+            return $mail->send(Application::get()->getRequest()) ? 'returned' : 'mailFailed';
         } catch (\Exception $exception) {
             return 'mailFailed';
         }
+    }
+
+    public function correctionEmail(Submission $submission, Context $context, User $editor): SubmissionMailTemplate
+    {
+        import('lib.pkp.classes.mail.SubmissionMailTemplate');
+        $request = Application::get()->getRequest();
+        $key = 'RETURN_SUBMISSION_CORRECTIONS';
+        $locale = AppLocale::getLocale();
+        $template = Services::get('emailTemplate')->getByKey($context->getId(), $key);
+        if ($template && $template->getData('body', $locale)) {
+            $mail = new SubmissionMailTemplate($submission, $key, $locale, $context);
+        } else {
+            // Existing installations may not have the template in the database yet.
+            $locale = in_array($locale, ['es_ES', 'pt_BR'], true) ? $locale : 'en_US';
+            AppLocale::registerLocaleFile($locale, dirname(__DIR__) . "/locale/$locale/emails.po");
+            $mail = new SubmissionMailTemplate($submission, null, $locale, $context);
+            $mail->setSubject($mail->getSubject() . __('plugins.generic.returnSubmission.email.subject', [], $locale));
+            $mail->setBody(__('plugins.generic.returnSubmission.email.body', [], $locale) . $mail->getBody());
+        }
+        $mail->assignParams([
+            'authorName' => htmlspecialchars($submission->getAuthorString()),
+            'submissionUrl' => $request->url(null, 'submission', 'wizard', [self::RETURN_STEP], [
+                'submissionId' => $submission->getId(),
+            ]),
+            'editorialContactSignature' => strip_tags($editor->getContactSignature(), '<br>'),
+        ]);
+        return $mail;
     }
 
     private function findSubmitter(int $submissionId): ?User

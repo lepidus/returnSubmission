@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<emails>
+    <email key="RETURN_SUBMISSION_CORRECTIONS" can_edit="1" can_disable="0"
+        from_role_id="16" to_role_id="65536" stage_id="1"
+        subject="plugins.generic.returnSubmission.email.subject"
+        description="plugins.generic.returnSubmission.email.description"
+        body="plugins.generic.returnSubmission.email.body"/>
+</emails>
