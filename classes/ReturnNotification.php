@@ -47,7 +47,7 @@ final class ReturnNotification extends InitialDecline
         foreach ($locales as $locale) {
             foreach (['name' => 'action', 'subject' => 'email.subject', 'body' => 'email.body'] as $field => $suffix) {
                 if (empty($template[$field][$locale])) {
-                    $language = in_array($locale, ['en', 'pt_BR'], true) ? $locale : 'en';
+                    $language = in_array($locale, ['en', 'es', 'es_MX', 'pt_BR'], true) ? $locale : 'en';
                     $template[$field][$locale] = __('plugins.generic.returnSubmission.' . $suffix, [], $language);
                 }
             }
