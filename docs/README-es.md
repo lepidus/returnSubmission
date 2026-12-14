@@ -12,7 +12,7 @@ Utilice la rama `main` para OJS 3.5 y la rama `stable-3_3_0` para OJS 3.3.
 
 1. En el panel de la revista, vaya a **Ajustes > Sitio web > Módulos > Subir un nuevo módulo**.
 2. Seleccione el paquete `returnSubmission.tar.gz` compatible con su versión de OJS y haga clic en **Guardar**.
-3. En **Módulos instalados**, active **Return Submissions for Corrections** en cada revista en la que desee ofrecer esta opción.
+3. En **Módulos instalados**, active **Devolución de envíos para correcciones** en cada revista en la que desee ofrecer esta opción.
 
 Para instalar el plugin desde el código fuente, colóquelo en `plugins/generic/returnSubmission` y ejecute el siguiente comando desde el directorio raíz de OJS para registrar la instalación. A continuación, active el plugin en la revista.
 
@@ -22,13 +22,15 @@ php lib/pkp/tools/installPluginVersion.php plugins/generic/returnSubmission/vers
 
 ## Instrucciones de uso
 
-1. En el panel editorial, abra un envío que aún se encuentre en la etapa **Envío**.
-2. Seleccione **Return for corrections** (devolver para su corrección). Edite el mensaje y conserve la variable `{$submissionWizardUrl}` para incluir el enlace de reenvío. Para devolver el envío sin avisar a los autores, seleccione **Omitir este correo electrónico**.
-3. Confirme la devolución. Si activa la notificación, OJS enviará el mensaje a los autores asignados a la etapa y seguirá la configuración de la revista para notificar a los demás autores. Una vez corregidos los metadatos o los archivos, la persona que realizó el envío podrá volver a presentarlo.
+1. En la etapa **Envío**, seleccione **Devolver para correcciones**.
 
-Los editores de la revista y los editores de sección responsables del envío pueden usar esta opción según sus permisos editoriales. Solo pueden devolver el envío antes de que se registre la primera decisión editorial o se inicie la primera ronda de evaluación. El plugin bloquea la devolución si la sección está inactiva o restringida a editores.
+   ![Botón Devolver para correcciones en las acciones editoriales](images/return-es-action.png)
 
-OJS conserva el mismo registro, los archivos y los metadatos. El historial editorial guarda la fecha del envío anterior. Si se envía el mensaje, queda en el registro de correos electrónicos. Mientras el envío sea un borrador, OJS lo excluye del total de envíos recibidos. Cuando la persona vuelve a completar el formulario, OJS contabiliza el envío en el período de la nueva presentación. Se aplican los permisos habituales de OJS para eliminar borradores.
+2. Describa los ajustes necesarios en el correo dirigido a los autores o seleccione **Omitir este correo electrónico** para devolver el envío sin enviar el mensaje.
+
+   ![Pantalla de confirmación con el correo a los autores](images/return-es-mail.png)
+
+3. Confirme la devolución. La persona que realizó el envío podrá corregirlo y volver a presentarlo.
 
 ## Pruebas
 
