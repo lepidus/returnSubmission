@@ -1,0 +1,12 @@
+msgid ""
+msgstr ""
+"Language: pt_BR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "plugins.generic.returnSubmission.email.subject"
+msgstr "Sua submissão foi devolvida para correção"
+
+msgid "plugins.generic.returnSubmission.email.body"
+msgstr "<p>Olá, {$recipientName},</p><p>Devolvemos sua submissão “{$submissionTitle}” para correções.</p><p>Correções solicitadas:</p><p>Acesse a submissão, faça as correções e envie-a novamente:</p><p><a href=\"{$submissionWizardUrl}\">{$submissionWizardUrl}</a></p><p>{$senderName}</p>"

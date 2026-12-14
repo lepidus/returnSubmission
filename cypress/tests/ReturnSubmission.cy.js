@@ -40,12 +40,37 @@ function coverNoteDiscussions() {
         .find('a:contains("Comments for the Editor")');
 }
 
+function composeCorrections() {
+    cy.get('#notifyAuthors-subject').should('have.value', 'Your submission was returned for corrections');
+    cy.get('.composer__loadingTemplateMask').should('not.exist');
+    cy.get('#return-submission [name=email]').should(($field) => {
+        expect(JSON.parse($field.val()).body).to.include('Corrections requested');
+    });
+    cy.get('#notifyAuthors-body-control_ifr').its('0.contentDocument.body')
+        .should('contain.text', 'Corrections requested')
+        .then(cy.wrap).type('{ctrl+end}{enter}' + reason);
+    cy.get('#return-submission [name=email]').should(($field) => {
+        expect(JSON.parse($field.val()).body).to.include(reason);
+    }).invoke('val').as('email', {type: 'static'});
+}
+
 function returnAndReopenAuthorDraft() {
     cy.visit(journal + '/en/dashboard/editorial?workflowSubmissionId=' + submissionId);
     cy.contains('a', label).click();
-    cy.get('#return-submission-reason').type(reason);
-    cy.get('form:has(#return-submission-reason)').contains('button', label).click();
-    cy.location('pathname').should('include', '/dashboard/editorial');
+    cy.get('#notifyAuthors-subject').should('have.value', 'Your submission was returned for corrections')
+        .clear().type('Skipped correction email');
+    cy.contains('button', 'Skip this email').click();
+    cy.contains('no email will be sent').should('be.visible');
+    cy.contains('button', "Don't skip this email").click();
+    cy.get('#notifyAuthors-subject').should('have.value', 'Skipped correction email').clear();
+    cy.contains('button', 'Skip this email').click();
+    cy.get('#return-submission [name=email]').should('have.value', 'skip');
+    const inbox = Cypress.env('MAILPIT_URL') + '/api/v1/messages';
+    cy.request(inbox).its('body.total').then((before) => {
+        cy.get('#return-submission').contains('button', label).click();
+        cy.location('pathname').should('include', '/dashboard/editorial');
+        cy.request(inbox).its('body.total').should('eq', before);
+    });
     cy.logout();
     cy.login('cmontgomerie', null, 'publicknowledge');
     cy.location('pathname').should('include', '/dashboard/mySubmissions');
@@ -71,10 +96,19 @@ describe('Return a manuscript before review', function () {
         editorialStats().as('beforeReturn');
         cy.request(api + '/submissions/' + submissionId).its('body').as('receivedSubmission');
         cy.visit(journal + '/en/dashboard/editorial?workflowSubmissionId=' + submissionId);
-        cy.contains('a', label).click();
-        cy.contains('h1', label).should('be.visible');
-        cy.contains(title).should('be.visible');
-        cy.get('form:has(#return-submission-reason)').then(($form) => {
+        cy.get('[data-cy=workflow-action-items]').within(() => {
+            cy.contains('button', 'Decline Submission').should('be.visible');
+            cy.contains('a', label).click();
+        });
+        cy.contains('.app__page--decision .app__pageHeading', label).should('be.visible');
+        cy.contains('.app__breadcrumbs a', title).should('be.visible');
+        cy.contains('h2', 'Notify Authors').should('be.visible');
+        cy.get('#return-submission').within(() => {
+            cy.contains('a', 'Cancel').click();
+        });
+        cy.location('pathname').should('include', '/dashboard/editorial');
+        cy.get('[data-cy=workflow-action-items]').contains('a', label).click();
+        cy.get('#return-submission').then(($form) => {
             cy.wrap($form.attr('action')).as('returnUrl');
             cy.wrap($form.find('[name=csrfToken]').val(), {log: false}).as('editorToken');
             cy.wrap($form.find('[name=revision]').val()).as('revision');
@@ -92,8 +126,8 @@ describe('Return a manuscript before review', function () {
             });
         });
 
-        cy.get('#return-submission-reason').type(reason);
-        cy.get('form:has(#return-submission-reason)').contains('button', label).click();
+        composeCorrections();
+        cy.get('#return-submission').contains('button', label).click();
         cy.location('pathname').should('not.include', '/returnsubmission/');
         cy.get('@receivedSubmission').then((original) => {
             cy.request(api + '/submissions/' + submissionId).its('body').should((draft) => {
@@ -109,12 +143,12 @@ describe('Return a manuscript before review', function () {
 
         // Repeating the editorial action leaves the manuscript in its existing draft.
         cy.get('@returnUrl').then((url) => cy.get('@editorToken').then((csrfToken) => {
-            cy.get('@revision').then((revision) => {
+            cy.get('@revision').then((revision) => cy.get('@email').then((email) => {
                 cy.request({
-                    method: 'POST', url, form: true, body: {csrfToken, reason, revision},
+                    method: 'POST', url, form: true, body: {csrfToken, email, revision},
                     failOnStatusCode: false, log: false,
                 }).its('status').should('eq', 409);
-            });
+            }));
         }));
 
         const mailpitUrl = Cypress.env('MAILPIT_URL');
@@ -125,8 +159,14 @@ describe('Return a manuscript before review', function () {
                 expect(matching).to.have.length(1);
                 return cy.request(mailpitUrl + '/api/v1/message/' + matching[0].ID);
             })
-            .its('body.Text').should('include', reason)
-            .and('include', '/submission');
+            .its('body.HTML').should('include', reason)
+            .then((html) => {
+                const message = new DOMParser().parseFromString(html, 'text/html');
+                const link = message.querySelector('a[href*="/submission?"]');
+                expect(link).to.not.equal(null);
+                expect(new URL(link.href).searchParams.get('id')).to.equal(String(submissionId));
+                expect(link.textContent).to.equal(link.href);
+            });
 
         cy.logout();
         cy.login('cmontgomerie', null, 'publicknowledge');
