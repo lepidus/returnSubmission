@@ -160,7 +160,13 @@ describe('Return a manuscript before review', function () {
                 return cy.request(mailpitUrl + '/api/v1/message/' + matching[0].ID);
             })
             .its('body.HTML').should('include', reason)
-            .and('include', '/submission');
+            .then((html) => {
+                const message = new DOMParser().parseFromString(html, 'text/html');
+                const link = message.querySelector('a[href*="/submission?"]');
+                expect(link).to.exist;
+                expect(new URL(link.href).searchParams.get('id')).to.equal(String(submissionId));
+                expect(link.textContent).to.equal(link.href);
+            });
 
         cy.logout();
         cy.login('cmontgomerie', null, 'publicknowledge');

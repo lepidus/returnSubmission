@@ -9,4 +9,4 @@ msgid "plugins.generic.returnSubmission.email.subject"
 msgstr "Sua submissão foi devolvida para correção"
 
 msgid "plugins.generic.returnSubmission.email.body"
-msgstr "<p>Olá, {$recipientName},</p><p>Devolvemos sua submissão “{$submissionTitle}” para correções.</p><p>Correções solicitadas:</p><p>Acesse a submissão, faça as correções e envie-a novamente:</p><p>{$submissionWizardUrl}</p><p>{$senderName}</p>"
+msgstr "<p>Olá, {$recipientName},</p><p>Devolvemos sua submissão “{$submissionTitle}” para correções.</p><p>Correções solicitadas:</p><p>Acesse a submissão, faça as correções e envie-a novamente:</p><p><a href=\"{$submissionWizardUrl}\">{$submissionWizardUrl}</a></p><p>{$senderName}</p>"

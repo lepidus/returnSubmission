@@ -9,6 +9,16 @@ require_once dirname(__DIR__) . '/classes/ReturnRequest.php';
 
 final class ReturnRequestTest extends TestCase
 {
+    public function testPreservesTheSubmissionLinkForMailRendering(): void
+    {
+        $body = '<p><a href="{$submissionWizardUrl}">{$submissionWizardUrl}</a></p>';
+        $email = ['subject' => 'Corrections', 'locale' => 'en', 'cc' => '', 'bcc' => '', 'attachments' => []];
+        foreach ([$body, '<p>{$submissionWizardUrl}</p>'] as $template) {
+            $action = ReturnRequest::emailAction(json_encode($email + ['body' => $template]), ['en']);
+            self::assertSame($body, $action['body']);
+        }
+    }
+
     public function testOnlyAnExplicitSkipOmitsTheEmail(): void
     {
         self::assertSame([], ReturnRequest::emailAction('skip', ['en']));

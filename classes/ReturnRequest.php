@@ -35,6 +35,18 @@ final class ReturnRequest
             }
         }
         $body = \PKP\core\PKPString::stripUnsafeHtml($data['body']);
+        // HTML filtering encodes braces in URLs. Restore the mail variable before OJS renders it.
+        $body = str_replace(
+            ['href="%7B$submissionWizardUrl%7D"', 'href="%7B%24submissionWizardUrl%7D"'],
+            'href="{$submissionWizardUrl}"',
+            $body
+        );
+        // Older installations store the URL in a standalone paragraph.
+        $body = str_replace(
+            '<p>{$submissionWizardUrl}</p>',
+            '<p><a href="{$submissionWizardUrl}">{$submissionWizardUrl}</a></p>',
+            $body
+        );
         if (!preg_match('/[^\s\p{Z}]/u', html_entity_decode(strip_tags($body)))) {
             return null;
         }
