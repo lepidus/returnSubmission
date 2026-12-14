@@ -1,0 +1,45 @@
+msgid ""
+msgstr ""
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "plugins.generic.returnSubmission.name"
+msgstr "Devolución de envíos para correcciones"
+
+msgid "plugins.generic.returnSubmission.description"
+msgstr "Permite al equipo editorial devolver un envío a quien lo presentó para que lo corrija antes de la revisión."
+
+msgid "plugins.generic.returnSubmission.action"
+msgstr "Devolver para correcciones"
+
+msgid "plugins.generic.returnSubmission.decisionUnavailable"
+msgstr "El envío ha cambiado. Vuelva a abrir el flujo de trabajo editorial antes de registrar una decisión."
+
+msgid "plugins.generic.returnSubmission.confirmation"
+msgstr "La persona que presentó el envío podrá volver a editarlo."
+
+msgid "plugins.generic.returnSubmission.reason"
+msgstr "Correcciones solicitadas"
+
+msgid "plugins.generic.returnSubmission.history"
+msgstr "Envío devuelto para correcciones. Fecha del envío anterior: {$date}."
+
+msgid "plugins.generic.returnSubmission.returned"
+msgstr "Se ha devuelto el envío para correcciones."
+
+msgid "plugins.generic.returnSubmission.mailFailed"
+msgstr "Se ha devuelto el envío, pero no se ha podido enviar el correo electrónico. Póngase en contacto directamente con la persona que presentó el envío."
+
+msgid "plugins.generic.returnSubmission.unavailable"
+msgstr "Ya no es posible devolver este envío para correcciones."
+
+msgid "plugins.generic.returnSubmission.noSubmitter"
+msgstr "No se ha podido identificar a la persona que presentó el envío. El envío permanece en la cola editorial."
+
+msgid "plugins.generic.returnSubmission.invalidToken"
+msgstr "La sesión del formulario ha caducado. Vuelva a cargar la página e inténtelo de nuevo."
+
+msgid "plugins.generic.returnSubmission.invalidReason"
+msgstr "Revise el asunto, el mensaje, las direcciones de correo electrónico y los archivos adjuntos."

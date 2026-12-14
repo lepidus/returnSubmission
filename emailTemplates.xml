@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<emails>
+    <email key="RETURN_SUBMISSION_CORRECTIONS" name="plugins.generic.returnSubmission.action"
+        subject="plugins.generic.returnSubmission.email.subject" body="plugins.generic.returnSubmission.email.body"/>
+</emails>

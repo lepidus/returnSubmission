@@ -23,12 +23,12 @@ php lib/pkp/tools/installPluginVersion.php plugins/generic/returnSubmission/vers
 ## Instrucciones de uso
 
 1. En el panel editorial, abra un envío que aún se encuentre en la etapa **Envío**.
-2. Entre las acciones editoriales, seleccione **Return for corrections** (devolver para su corrección), complete el campo **Corrections requested** (correcciones solicitadas) y confirme la devolución.
-3. La persona que realizó el envío recibirá un correo electrónico con las instrucciones y un enlace para volver a abrir el formulario. Una vez corregidos los metadatos o los archivos, podrá volver a presentar el mismo envío.
+2. Seleccione **Return for corrections** (devolver para su corrección). Edite el mensaje y conserve la variable `{$submissionWizardUrl}` para incluir el enlace de reenvío. Para devolver el envío sin avisar a los autores, seleccione **Omitir este correo electrónico**.
+3. Confirme la devolución. Si activa la notificación, OJS enviará el mensaje a los autores asignados a la etapa y seguirá la configuración de la revista para notificar a los demás autores. Una vez corregidos los metadatos o los archivos, la persona que realizó el envío podrá volver a presentarlo.
 
 Los editores de la revista y los editores de sección responsables del envío pueden usar esta opción según sus permisos editoriales. Solo pueden devolver el envío antes de que se registre la primera decisión editorial o se inicie la primera ronda de evaluación. El plugin bloquea la devolución si la sección está inactiva o restringida a editores.
 
-OJS conserva el mismo registro, los archivos y los metadatos. El historial editorial guarda las instrucciones y la fecha del envío anterior. Mientras el envío sea un borrador, OJS lo excluye del total de envíos recibidos. Cuando la persona vuelve a completar el formulario, OJS contabiliza el envío en el período de la nueva presentación. Se aplican los permisos habituales de OJS para eliminar borradores.
+OJS conserva el mismo registro, los archivos y los metadatos. El historial editorial guarda la fecha del envío anterior. Si se envía el mensaje, queda en el registro de correos electrónicos. Mientras el envío sea un borrador, OJS lo excluye del total de envíos recibidos. Cuando la persona vuelve a completar el formulario, OJS contabiliza el envío en el período de la nueva presentación. Se aplican los permisos habituales de OJS para eliminar borradores.
 
 ## Pruebas
 

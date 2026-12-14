@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace APP\plugins\generic\returnSubmission;
 
 use APP\core\Application;
+use APP\facades\Repo;
 use APP\plugins\generic\returnSubmission\classes\EditorialDecisionLock;
-use APP\plugins\generic\returnSubmission\classes\ReturnNotification;
 use APP\plugins\generic\returnSubmission\classes\ReturnedCoverNote;
+use APP\plugins\generic\returnSubmission\classes\ReturnNotification;
 use APP\plugins\generic\returnSubmission\classes\ReturnSubmissionHandler;
+use APP\plugins\generic\returnSubmission\classes\ReturnSubmissionMail;
 use APP\template\TemplateManager;
 use Illuminate\Mail\Events\MessageSent;
 use Illuminate\Routing\Events\RouteMatched;
@@ -27,6 +29,13 @@ class ReturnSubmissionPlugin extends GenericPlugin
         }
 
         if ($this->getEnabled($mainContextId) && !Application::isUnderMaintenance()) {
+            Hook::add('Mailer::Mailables', static function ($hook, $args) {
+                $key = ReturnSubmissionMail::getEmailTemplateKey();
+                if (Repo::emailTemplate()->dao->defaultTemplateIsInstalled($key)) {
+                    $args[0]->push(ReturnSubmissionMail::class);
+                }
+                return false;
+            });
             Hook::add('LoadHandler', $this->loadHandler(...));
             Hook::add('TemplateManager::display', $this->loadWorkflowAction(...));
             Event::listen(MessageSent::class, ReturnNotification::confirmSend(...));
@@ -35,6 +44,11 @@ class ReturnSubmissionPlugin extends GenericPlugin
         }
 
         return true;
+    }
+
+    public function getInstallEmailTemplatesFile()
+    {
+        return __DIR__ . '/emailTemplates.xml';
     }
 
     public function getDisplayName(): string

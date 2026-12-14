@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 use APP\journal\Journal;
 use APP\plugins\generic\returnSubmission\classes\ReturnNotification;
-use Illuminate\Events\Dispatcher;
 use Illuminate\Mail\Events\MessageSent;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Mail;
 use PHPUnit\Framework\TestCase;
-use PKP\mail\Mailer;
+use PKP\mail\Mailable;
 use PKP\user\User;
 use Symfony\Component\Mailer\Exception\TransportException;
 use Symfony\Component\Mailer\Transport\NullTransport;
@@ -23,7 +23,7 @@ final class ReturnNotificationTest extends TestCase
     {
         $transport = $this->createMock(TransportInterface::class);
         $transport->expects(self::once())->method('send')->willReturnCallback(static function (Email $mail) {
-            self::assertSame('Revise <abstract>.', $mail->getTextBody());
+            self::assertSame('Returned', $mail->getSubject());
             self::assertSame('Revise &lt;abstract&gt;.', $mail->getHtmlBody());
 
             return (new NullTransport())->send($mail);
@@ -48,15 +48,21 @@ final class ReturnNotificationTest extends TestCase
         $recipient = new User();
         $recipient->setEmail('author@example.test');
 
-        $events = new Dispatcher();
-        $events->listen(MessageSent::class, ReturnNotification::confirmSend(...));
-        $originalMailer = Mail::getFacadeRoot();
-        Mail::swap(new Mailer('return-submission-test', $transport, $events));
+        Event::listen(MessageSent::class, ReturnNotification::confirmSend(...));
+        $mailer = Mail::mailer();
+        $originalTransport = $mailer->getSymfonyTransport();
+        $mailer->setSymfonyTransport($transport);
 
         try {
-            return (new ReturnNotification())->send($journal, $recipient, 'Returned', 'Revise <abstract>.');
+            $mail = (new Mailable())
+                ->addData([Mailable::DATA_KEY_CONTEXT => $journal, 'part' => '&lt;abstract&gt;'])
+                ->from($journal->getData('contactEmail'))
+                ->to($recipient->getEmail())
+                ->subject('Returned')
+                ->body('Revise {$part}.');
+            return (new ReturnNotification())->trackDelivery($mail, fn () => Mail::send($mail));
         } finally {
-            Mail::swap($originalMailer);
+            $mailer->setSymfonyTransport($originalTransport);
         }
     }
 }

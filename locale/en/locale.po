@@ -18,13 +18,13 @@ msgid "plugins.generic.returnSubmission.decisionUnavailable"
 msgstr "The submission changed. Reopen the editorial workflow before recording a decision."
 
 msgid "plugins.generic.returnSubmission.confirmation"
-msgstr "This will reopen the submission for the submitting author. They will receive your instructions by email."
+msgstr "This will reopen the submission for the submitting author."
 
 msgid "plugins.generic.returnSubmission.reason"
 msgstr "Corrections requested"
 
 msgid "plugins.generic.returnSubmission.history"
-msgstr "Returned for corrections. Previous submission date: {$date}. Instructions: {$reason}"
+msgstr "Returned for corrections. Previous submission date: {$date}."
 
 msgid "plugins.generic.returnSubmission.returned"
 msgstr "The submission was returned for corrections."
@@ -42,13 +42,4 @@ msgid "plugins.generic.returnSubmission.invalidToken"
 msgstr "The form session is no longer valid. Reload the page and try again."
 
 msgid "plugins.generic.returnSubmission.invalidReason"
-msgstr "Enter the corrections requested in up to 2,000 characters."
-
-msgid "plugins.generic.returnSubmission.email.subject"
-msgstr "Your submission was returned for corrections"
-
-msgid "plugins.generic.returnSubmission.email.body"
-msgstr ""
-"Your submission was returned for corrections.\n\n"
-"Corrections requested:\n{$reason}\n\n"
-"Open the submission, make the corrections and submit it again:\n{$url}"
+msgstr "Check the subject, message, addresses and attachments."
