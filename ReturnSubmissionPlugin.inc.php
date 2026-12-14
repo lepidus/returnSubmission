@@ -19,6 +19,11 @@ class ReturnSubmissionPlugin extends GenericPlugin
         return true;
     }
 
+    public function getInstallEmailTemplatesFile(): string
+    {
+        return __DIR__ . '/emailTemplates.xml';
+    }
+
     public function getDisplayName(): string
     {
         return __('plugins.generic.returnSubmission.name');
@@ -45,7 +50,7 @@ class ReturnSubmissionPlugin extends GenericPlugin
 
     public function loadHandler(string $hookName, array $args): bool
     {
-        if ($args[0] !== 'returnsubmission' || !in_array($args[1], ['', 'index'], true)) {
+        if ($args[0] !== 'returnsubmission' || !in_array($args[1], ['', 'index', 'dialog'], true)) {
             return false;
         }
 
@@ -83,12 +88,13 @@ class ReturnSubmissionPlugin extends GenericPlugin
         }
 
         import('lib.pkp.classes.linkAction.LinkAction');
-        import('lib.pkp.classes.linkAction.request.RedirectAction');
+        import('lib.pkp.classes.linkAction.request.AjaxModal');
+        $label = __('plugins.generic.returnSubmission.action');
         $editorActions = $templateManager->getTemplateVars('editorActions') ?? [];
         $editorActions[] = new LinkAction(
             'returnSubmission',
-            new RedirectAction($request->url(null, 'returnsubmission', 'index', [$submission->getId()])),
-            __('plugins.generic.returnSubmission.action')
+            new AjaxModal($request->url(null, 'returnsubmission', 'dialog', [$submission->getId()]), $label),
+            $label
         );
         $templateManager->assign('editorActions', $editorActions);
 

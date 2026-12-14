@@ -43,10 +43,16 @@ describe('Return a manuscript before review', function () {
             cy.contains('a', 'Decline Submission').should('be.visible');
             cy.contains('a', label).click();
         });
-        cy.contains('h1', label).should('be.visible');
-        cy.contains(title).should('be.visible');
-        cy.get('form:has(#return-submission-reason)').then(($form) => {
-            cy.wrap($form.attr('action')).as('returnUrl');
+        cy.get('[role=dialog]').within(() => {
+            cy.contains('.header', label).should('be.visible');
+            cy.contains(title).should('be.visible');
+            cy.contains('a', 'Cancel').click();
+        });
+        cy.get('[role=dialog]:visible').should('not.exist');
+        cy.contains('ul.pkp_workflow_decisions a', label).click();
+        cy.get('[role=dialog] form.pkp_form').then(($form) => {
+            cy.wrap($form.attr('action')).as('dialogUrl');
+            cy.wrap($form.attr('action').replace('/dialog/', '/index/')).as('returnUrl');
             cy.wrap($form.find('[name=csrfToken]').val(), {log: false}).as('editorToken');
             cy.wrap($form.find('[name=revision]').val()).as('revision');
         });
@@ -55,12 +61,28 @@ describe('Return a manuscript before review', function () {
         cy.get('@returnUrl').then((url) => {
             requestFromBrowser(url, {reason}).its('status').should('eq', 403);
             cy.get('@editorToken').then((csrfToken) => {
-                requestFromBrowser(url, {csrfToken, reason: ' '}).its('status').should('eq', 400);
+                requestFromBrowser(url, {csrfToken, skipEmail: '0', personalMessage: ' '}).its('status').should('eq', 400);
+            });
+        });
+        cy.get('@dialogUrl').then((url) => {
+            requestFromBrowser(url, {reason}).then((response) => response.json())
+                .its('content').should('include', 'The form session is no longer valid.');
+            cy.get('@editorToken').then((csrfToken) => {
+                requestFromBrowser(url, {csrfToken, skipEmail: '0', personalMessage: reason, revision: 'stale'}).then((response) => response.json())
+                    .its('content').should('include', 'This submission is no longer eligible to be returned');
             });
         });
 
-        cy.get('#return-submission-reason').type(reason);
-        cy.get('form:has(#return-submission-reason)').contains('button', label).click();
+        cy.get('#skipEmail-send').should('be.checked');
+        cy.get('#skipEmail-skip').check();
+        cy.get('#sendReviews-emailContent').should('not.be.visible');
+        cy.get('#skipEmail-send').check();
+        cy.get('#sendReviews-emailContent').should('be.visible');
+        cy.get('#sendReviews-emailContent iframe').its('0.contentDocument.body')
+            .should('contain.text', 'Corrections requested')
+            .then(cy.wrap).type('{ctrl+end}{enter}' + reason);
+        cy.get('[role=dialog]').contains('button', label).click();
+        cy.location('pathname').should('include', '/submissions');
         cy.location('pathname').should('not.include', '/returnsubmission/');
         cy.get('@beforeReturn').then(([received, deskRejected]) => {
             editorialStats().should('deep.equal', [received - 1, deskRejected]);
@@ -69,7 +91,7 @@ describe('Return a manuscript before review', function () {
         // Repeating the editorial action leaves the manuscript in its existing draft.
         cy.get('@returnUrl').then((url) => cy.get('@editorToken').then((csrfToken) => {
             cy.get('@revision').then((revision) => {
-                requestFromBrowser(url, {csrfToken, reason, revision}).its('status').should('eq', 409);
+                requestFromBrowser(url, {csrfToken, skipEmail: '0', personalMessage: reason, revision}).its('status').should('eq', 409);
             });
         }));
 
@@ -81,12 +103,19 @@ describe('Return a manuscript before review', function () {
                 expect(matching).to.have.length(1);
                 return cy.request(mailpitUrl + '/api/v1/message/' + matching[0].ID);
             })
-            .its('body.Text').should('include', reason)
-            .and('include', '/submission');
+            .its('body.HTML').should('include', reason).then((html) => {
+                const message = new DOMParser().parseFromString(html, 'text/html');
+                const link = message.querySelector('a[href*="/submission/wizard/4"]');
+                expect(link).to.not.equal(null);
+                expect(new URL(link.href).searchParams.get('submissionId')).to.equal(String(submissionId));
+            });
 
         cy.logout();
         cy.login('cmontgomerie', null, 'publicknowledge');
         cy.get('@returnUrl').then((url) => {
+            requestFromBrowser(url).its('status').should('eq', 404);
+        });
+        cy.get('@dialogUrl').then((url) => {
             requestFromBrowser(url).its('status').should('eq', 404);
         });
 
@@ -102,5 +131,17 @@ describe('Return a manuscript before review', function () {
         cy.get('@beforeReturn').then((values) => {
             editorialStats().should('deep.equal', values);
         });
+
+        cy.contains('ul.pkp_workflow_decisions a', label).click();
+        cy.get('#skipEmail-skip').check();
+        cy.request(mailpitUrl + '/api/v1/messages').its('body.total').then((before) => {
+            cy.get('[role=dialog]').contains('button', label).click();
+            cy.location('pathname').should('include', '/submissions');
+            cy.request(mailpitUrl + '/api/v1/messages').its('body.total').should('eq', before);
+        });
+        cy.logout();
+        cy.login('cmontgomerie', null, 'publicknowledge');
+        cy.visit(journal + '/submission/wizard/4?submissionId=' + submissionId);
+        cy.get('#submitStep4Form [name=submissionId]').should('have.value', String(submissionId));
     });
 });

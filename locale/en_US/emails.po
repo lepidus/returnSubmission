@@ -1,0 +1,15 @@
+msgid ""
+msgstr ""
+"Language: en_US\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "plugins.generic.returnSubmission.email.subject"
+msgstr "Your submission was returned for corrections"
+
+msgid "plugins.generic.returnSubmission.email.description"
+msgstr "Requests corrections from the authors before review."
+
+msgid "plugins.generic.returnSubmission.email.body"
+msgstr "<p>Dear {$authorName},</p><p>We have returned your submission “{$submissionTitle}” for corrections.</p><p>Corrections requested:</p><p>Open the submission, make the corrections and submit it again:</p><p>{$submissionUrl}</p>"

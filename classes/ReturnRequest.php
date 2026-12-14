@@ -6,20 +6,17 @@ namespace APP\plugins\generic\returnSubmission\classes;
 
 final class ReturnRequest
 {
-    public const MAX_REASON_LENGTH = 2000;
-
-    public static function normalizeReason($value): ?string
+    /** Empty means the editor explicitly skipped delivery. Null means invalid input. */
+    public static function emailBody($skipEmail, $message): ?string
     {
-        if (!is_string($value) || !mb_check_encoding($value, 'UTF-8') || strpos($value, "\0") !== false) {
+        if ($skipEmail === '1') {
+            return '';
+        }
+        if ($skipEmail !== '0' || !is_string($message) || !mb_check_encoding($message, 'UTF-8')) {
             return null;
         }
-
-        $value = preg_replace('/^[\s\p{Z}]+|[\s\p{Z}]+$/u', '', $value);
-        if ($value === '' || mb_strlen($value, 'UTF-8') > self::MAX_REASON_LENGTH) {
-            return null;
-        }
-
-        return $value;
+        $body = \PKPString::stripUnsafeHtml($message);
+        return preg_match('/[^\s\p{Z}]/u', html_entity_decode(strip_tags($body))) ? $body : null;
     }
 
     public static function canReopen(

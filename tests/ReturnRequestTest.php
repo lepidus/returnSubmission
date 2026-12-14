@@ -9,14 +9,16 @@ require_once dirname(__DIR__) . '/classes/ReturnRequest.php';
 
 final class ReturnRequestTest extends TestCase
 {
-    public function testRequiresAnInstructionForTheSubmittingAuthor(): void
+    public function testOnlyExplicitSkipAllowsAnEmptyMessage(): void
     {
-        self::assertNull(ReturnRequest::normalizeReason(" \n "));
-        self::assertNull(ReturnRequest::normalizeReason(['not a text value']));
-        self::assertNull(ReturnRequest::normalizeReason("invalid\0reason"));
-        self::assertNull(ReturnRequest::normalizeReason(str_repeat('a', 2001)));
-        self::assertSame('Please replace the file.', ReturnRequest::normalizeReason(" Please replace the file. \n"));
-        self::assertSame('0', ReturnRequest::normalizeReason('0'));
+        self::assertSame('', ReturnRequest::emailBody('1', null));
+        self::assertSame('', ReturnRequest::emailBody('1', 'Ignored'));
+        self::assertNull(ReturnRequest::emailBody('0', '<p>&nbsp;</p>'));
+        self::assertNull(ReturnRequest::emailBody('0', ['invalid']));
+        self::assertNull(ReturnRequest::emailBody(null, 'Message'));
+        self::assertNull(ReturnRequest::emailBody('true', 'Message'));
+        $html = '<p>Review <strong>metadata</strong>.</p>';
+        self::assertSame($html, ReturnRequest::emailBody('0', $html));
     }
 
     public function testOnlyACompletedSubmissionInInitialEditorialScreeningCanBeReturned(): void

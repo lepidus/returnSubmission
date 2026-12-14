@@ -18,16 +18,16 @@ msgid "plugins.generic.returnSubmission.decisionUnavailable"
 msgstr "A submissão mudou. Reabra o fluxo editorial antes de registrar uma decisão."
 
 msgid "plugins.generic.returnSubmission.confirmation"
-msgstr "A submissão será reaberta para a pessoa que a enviou. Ela receberá suas orientações por e-mail."
+msgstr "A submissão será reaberta para a pessoa que a enviou."
 
 msgid "plugins.generic.returnSubmission.reason"
 msgstr "Correções solicitadas"
 
 msgid "plugins.generic.returnSubmission.history"
-msgstr "Submissão devolvida para correção. Data do envio anterior: {$date}. Orientações: {$reason}"
+msgstr "Submissão devolvida para correção. Data do envio anterior: {$date}."
 
 msgid "plugins.generic.returnSubmission.returned"
-msgstr "A submissão foi devolvida para correção e a pessoa responsável pelo envio foi notificada."
+msgstr "A submissão foi devolvida para correção."
 
 msgid "plugins.generic.returnSubmission.mailFailed"
 msgstr "A submissão foi devolvida, mas o e-mail não pôde ser enviado. Entre em contato com a pessoa que fez o envio."
@@ -42,13 +42,4 @@ msgid "plugins.generic.returnSubmission.invalidToken"
 msgstr "A sessão do formulário expirou. Recarregue a página e tente novamente."
 
 msgid "plugins.generic.returnSubmission.invalidReason"
-msgstr "Informe as correções solicitadas em até 2.000 caracteres."
-
-msgid "plugins.generic.returnSubmission.email.subject"
-msgstr "Sua submissão foi devolvida para correção"
-
-msgid "plugins.generic.returnSubmission.email.body"
-msgstr ""
-"Sua submissão foi devolvida para correção.\n\n"
-"Correções solicitadas:\n{$reason}\n\n"
-"Abra a submissão, faça as correções e envie novamente:\n{$url}"
+msgstr "Informe as correções solicitadas."
