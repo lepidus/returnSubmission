@@ -18,7 +18,7 @@ msgid "plugins.generic.returnSubmission.decisionUnavailable"
 msgstr "The submission changed. Reopen the editorial workflow before recording a decision."
 
 msgid "plugins.generic.returnSubmission.confirmation"
-msgstr "This will reopen the submission for the submitting author. They will receive your instructions by email."
+msgstr "This will reopen the submission for the submitting author."
 
 msgid "plugins.generic.returnSubmission.reason"
 msgstr "Corrections requested"

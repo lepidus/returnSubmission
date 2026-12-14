@@ -6,8 +6,13 @@ namespace APP\plugins\generic\returnSubmission\classes;
 
 final class ReturnRequest
 {
+    /** An empty action explicitly skips delivery. Invalid input returns null. */
     public static function emailAction(mixed $json, array $locales): ?array
     {
+        if ($json === 'skip') {
+            return [];
+        }
+
         $data = is_string($json) ? json_decode($json, true) : null;
         if (!is_array($data) || !in_array($data['locale'] ?? null, $locales, true)) {
             return null;

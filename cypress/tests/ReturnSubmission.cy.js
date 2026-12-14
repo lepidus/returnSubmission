@@ -57,9 +57,20 @@ function composeCorrections() {
 function returnAndReopenAuthorDraft() {
     cy.visit(journal + '/en/dashboard/editorial?workflowSubmissionId=' + submissionId);
     cy.contains('a', label).click();
-    composeCorrections();
-    cy.get('#return-submission').contains('button', label).click();
-    cy.location('pathname').should('include', '/dashboard/editorial');
+    cy.get('#notifyAuthors-subject').should('have.value', 'Your submission was returned for corrections')
+        .clear().type('Skipped correction email');
+    cy.contains('button', 'Skip this email').click();
+    cy.contains('no email will be sent').should('be.visible');
+    cy.contains('button', "Don't skip this email").click();
+    cy.get('#notifyAuthors-subject').should('have.value', 'Skipped correction email').clear();
+    cy.contains('button', 'Skip this email').click();
+    cy.get('#return-submission [name=email]').should('have.value', 'skip');
+    const inbox = Cypress.env('MAILPIT_URL') + '/api/v1/messages';
+    cy.request(inbox).its('body.total').then((before) => {
+        cy.get('#return-submission').contains('button', label).click();
+        cy.location('pathname').should('include', '/dashboard/editorial');
+        cy.request(inbox).its('body.total').should('eq', before);
+    });
     cy.logout();
     cy.login('cmontgomerie', null, 'publicknowledge');
     cy.location('pathname').should('include', '/dashboard/mySubmissions');

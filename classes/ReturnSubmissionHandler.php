@@ -45,8 +45,11 @@ class ReturnSubmissionHandler extends Handler
                 $statusCode = 403;
                 $error = 'invalidToken';
             } elseif (
-                !($email = ReturnRequest::emailAction($request->getUserVar('email'), $context->getSupportedFormLocales()))
-                || ($errors = $notification->errors($email, $submission))
+                ($email = ReturnRequest::emailAction(
+                    $request->getUserVar('email'),
+                    $context->getSupportedFormLocales()
+                )) === null
+                || ($email !== [] && ($errors = $notification->errors($email, $submission)))
             ) {
                 $statusCode = 400;
                 $error = 'invalidReason';

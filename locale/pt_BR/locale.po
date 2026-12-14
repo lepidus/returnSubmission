@@ -18,7 +18,7 @@ msgid "plugins.generic.returnSubmission.decisionUnavailable"
 msgstr "A submissão mudou. Reabra o fluxo editorial antes de registrar uma decisão."
 
 msgid "plugins.generic.returnSubmission.confirmation"
-msgstr "A submissão será reaberta para a pessoa que a enviou. Ela receberá suas orientações por e-mail."
+msgstr "A submissão será reaberta para a pessoa que a enviou."
 
 msgid "plugins.generic.returnSubmission.reason"
 msgstr "Correções solicitadas"

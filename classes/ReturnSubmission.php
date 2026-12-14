@@ -136,6 +136,10 @@ final class ReturnSubmission
             return $result;
         }
 
+        if ($email === []) {
+            return 'returned';
+        }
+
         return (new ReturnNotification())->notify($context, $result, $editor, $email) ? 'returned' : 'mailFailed';
     }
 

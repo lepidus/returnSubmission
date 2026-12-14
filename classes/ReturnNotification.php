@@ -35,7 +35,7 @@ final class ReturnNotification extends InitialDecline
             $locales,
             $this->getFileAttachers($submission, $context)
         );
-        $state = $step->canSkip(false)->getState();
+        $state = $step->getState();
         if (!in_array($state->locale, $locales, true)) {
             $state->locale = $context->getPrimaryLocale();
         }

@@ -23,7 +23,15 @@
                     <h2>{{ step.name }}</h2>
                     <p>{{ step.description }}</p>
                 </pkp-panel-section>
-                <pkp-panel-section>
+                <pkp-panel-section v-if="skippedSteps.includes(step.id)">
+                    <pkp-notification type="warning">
+                        {translate|escape key="editor.decision.emailSkipped"}
+                        <button type="button" class="-linkButton" @click="toggleSkippedStep(step.id)">
+                            {translate|escape key="editor.decision.dontSkipEmail"}
+                        </button>
+                    </pkp-notification>
+                </pkp-panel-section>
+                <pkp-panel-section v-show="!skippedSteps.includes(step.id)">
                     {capture assign="attachedFilesLabel"}{translate key="common.attachedFiles"}{/capture}
                     {capture assign="bccLabel"}{translate key="email.bcc"}{/capture}
                     {capture assign="ccLabel"}{translate key="email.cc"}{/capture}
@@ -78,15 +86,28 @@
                     <form id="return-submission" action="{$returnUrl|escape}" method="post">
                         {csrf}
                         <input type="hidden" name="revision" value="{$revision|escape}">
-                        <input type="hidden" name="email" :value="JSON.stringify({
+                        <input v-if="skippedSteps.includes(step.id)" type="hidden" name="email" value="skip">
+                        <input v-else type="hidden" name="email" :value="JSON.stringify({
                             subject: step.subject, body: step.body, locale: step.locale,
                             cc: step.cc, bcc: step.bcc, attachments: step.attachments
                         })">
                         <pkp-button-row>
+                            <button
+                                v-if="step.canSkip && !skippedSteps.includes(step.id)"
+                                type="button"
+                                class="decision__skipStep -linkButton"
+                                @click="toggleSkippedStep(step.id)"
+                            >
+                                {translate|escape key="editor.decision.skipEmail"}
+                            </button>
                             <pkp-button element="a" href="{$cancelUrl|escape}" :is-warnable="true">
                                 {translate key="common.cancel"}
                             </pkp-button>
-                            <pkp-button type="submit" :disabled="!step.subject || !step.body" :is-primary="true">
+                            <pkp-button
+                                type="submit"
+                                :disabled="!skippedSteps.includes(step.id) && (!step.subject || !step.body)"
+                                :is-primary="true"
+                            >
                                 {translate key="plugins.generic.returnSubmission.action"}
                             </pkp-button>
                         </pkp-button-row>

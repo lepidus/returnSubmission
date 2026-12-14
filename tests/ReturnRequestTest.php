@@ -9,6 +9,14 @@ require_once dirname(__DIR__) . '/classes/ReturnRequest.php';
 
 final class ReturnRequestTest extends TestCase
 {
+    public function testOnlyAnExplicitSkipOmitsTheEmail(): void
+    {
+        self::assertSame([], ReturnRequest::emailAction('skip', ['en']));
+        foreach ([null, '', '[]', '{}', 'false', ['skip']] as $invalid) {
+            self::assertNull(ReturnRequest::emailAction($invalid, ['en']));
+        }
+    }
+
     public function testReadsTheEditorialComposerWithoutTrustingPostedRecipients(): void
     {
         $data = [
