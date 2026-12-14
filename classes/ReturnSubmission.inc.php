@@ -155,7 +155,7 @@ final class ReturnSubmission
             $mail = new SubmissionMailTemplate($submission, $key, $locale, $context);
         } else {
             // Existing installations may not have the template in the database yet.
-            $locale = $locale === 'pt_BR' ? 'pt_BR' : 'en_US';
+            $locale = in_array($locale, ['es_ES', 'pt_BR'], true) ? $locale : 'en_US';
             AppLocale::registerLocaleFile($locale, dirname(__DIR__) . "/locale/$locale/emails.po");
             $mail = new SubmissionMailTemplate($submission, null, $locale, $context);
             $mail->setSubject($mail->getSubject() . __('plugins.generic.returnSubmission.email.subject', [], $locale));
