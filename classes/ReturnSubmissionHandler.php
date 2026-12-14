@@ -77,15 +77,23 @@ class ReturnSubmissionHandler extends Handler
         }
 
         $publication = $submission->getCurrentPublication();
+        $pageTitle = __('plugins.generic.returnSubmission.action');
+        $submissionTitle = $publication ? $publication->getLocalizedFullTitle() : '';
+        $submissionUrl = Repo::submission()->getUrlEditorialWorkflow($context, $id);
+        $listUrl = $request->url(null, 'dashboard', 'editorial');
+        $breadcrumbs = [['name' => __('navigation.dashboard'), 'url' => $listUrl]];
+        if ($available) {
+            $breadcrumbs[] = ['name' => $submissionTitle ?: __('submission.submission'), 'url' => $submissionUrl];
+        }
+        $breadcrumbs[] = ['name' => $pageTitle];
         $this->setupTemplate($request);
         $template = TemplateManager::getManager($request);
         $template->assign([
-            'pageTitle' => __('plugins.generic.returnSubmission.action'),
-            'submissionTitle' => $publication ? $publication->getLocalizedFullTitle() : '',
+            'pageTitle' => $pageTitle,
+            'pageWidth' => TemplateManager::PAGE_WIDTH_WIDE,
+            'breadcrumbs' => $breadcrumbs,
             'returnUrl' => $request->url(null, 'returnsubmission', 'index', [$id]),
-            'cancelUrl' => $available
-                ? Repo::submission()->getUrlEditorialWorkflow($context, $id)
-                : $request->url(null, 'dashboard', 'editorial'),
+            'cancelUrl' => $available ? $submissionUrl : $listUrl,
             'canReturn' => $available && $error !== 'noSubmitter',
             'returnError' => $error ? __('plugins.generic.returnSubmission.' . $error) : null,
             'reason' => $reason,

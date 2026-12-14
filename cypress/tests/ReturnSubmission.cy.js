@@ -75,8 +75,14 @@ describe('Return a manuscript before review', function () {
             cy.contains('button', 'Decline Submission').should('be.visible');
             cy.contains('a', label).click();
         });
-        cy.contains('h1', label).should('be.visible');
-        cy.contains(title).should('be.visible');
+        cy.contains('.app__page--decision .app__pageHeading', label).should('be.visible');
+        cy.contains('.app__breadcrumbs a', title).should('be.visible');
+        cy.get('form:has(#return-submission-reason)').within(() => {
+            cy.contains('h2', 'Send Email').should('be.visible');
+            cy.contains('a', 'Cancel').click();
+        });
+        cy.location('pathname').should('include', '/dashboard/editorial');
+        cy.get('[data-cy=workflow-action-items]').contains('a', label).click();
         cy.get('form:has(#return-submission-reason)').then(($form) => {
             cy.wrap($form.attr('action')).as('returnUrl');
             cy.wrap($form.find('[name=csrfToken]').val(), {log: false}).as('editorToken');
