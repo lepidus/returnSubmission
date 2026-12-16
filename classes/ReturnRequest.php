@@ -61,6 +61,17 @@ final class ReturnRequest
         ];
     }
 
+    public static function resolveSubmitterId(array $assignedIds, ?int $loggedId): ?int
+    {
+        if (in_array($loggedId, $assignedIds, true)) {
+            return $loggedId;
+        }
+
+        // OJS logs the administrator when using "Log In As".
+        $authors = array_unique($assignedIds);
+        return count($authors) === 1 ? reset($authors) : null;
+    }
+
     public static function canReopen(
         bool $isSubmitted,
         bool $isQueued,
