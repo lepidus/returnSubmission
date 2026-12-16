@@ -180,7 +180,7 @@ final class ReturnSubmission
         );
         $assignedIds = [];
         while ($assignment = $assignments->next()) {
-            $assignedIds[(int) $assignment->getUserId()] = true;
+            $assignedIds[] = (int) $assignment->getUserId();
         }
         if (!$assignedIds) {
             return null;
@@ -192,11 +192,12 @@ final class ReturnSubmission
             ->where('event_type', SUBMISSION_LOG_SUBMISSION_SUBMIT)
             ->orderByDesc('log_id')
             ->first(['user_id']);
-        $submitterId = $submittedEvent
-            ? (int) $submittedEvent->user_id
-            : (count($assignedIds) === 1 ? array_key_first($assignedIds) : null);
+        $submitterId = ReturnRequest::resolveSubmitterId(
+            $assignedIds,
+            $submittedEvent ? (int) $submittedEvent->user_id : null
+        );
 
-        return isset($assignedIds[$submitterId])
+        return $submitterId !== null
             ? DAORegistry::getDAO('UserDAO')->getById($submitterId, false)
             : null;
     }
