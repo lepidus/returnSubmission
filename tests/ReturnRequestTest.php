@@ -9,6 +9,20 @@ require_once dirname(__DIR__) . '/classes/ReturnRequest.php';
 
 final class ReturnRequestTest extends TestCase
 {
+    public function testUsesTheOnlyAssignedAuthorWhenTheLogRecordsAnAdministrator(): void
+    {
+        self::assertSame(24, ReturnRequest::resolveSubmitterId([24], 1));
+        self::assertSame(24, ReturnRequest::resolveSubmitterId([24, 24], null));
+    }
+
+    public function testRequiresAMatchingEventForMultipleAssignedAuthors(): void
+    {
+        self::assertSame(25, ReturnRequest::resolveSubmitterId([24, 25], 25));
+        self::assertNull(ReturnRequest::resolveSubmitterId([24, 25], 1));
+        self::assertNull(ReturnRequest::resolveSubmitterId([24, 25], null));
+        self::assertNull(ReturnRequest::resolveSubmitterId([], 24));
+    }
+
     public function testOnlyExplicitSkipAllowsAnEmptyMessage(): void
     {
         self::assertSame('', ReturnRequest::emailBody('1', null));
