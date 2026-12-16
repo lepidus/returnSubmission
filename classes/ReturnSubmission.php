@@ -149,10 +149,10 @@ final class ReturnSubmission
             ->withRoleIds([Role::ROLE_ID_AUTHOR])
             ->withStageIds([WORKFLOW_STAGE_ID_SUBMISSION])
             ->pluck('user_id')
-            ->unique()
-            ->values();
+            ->map(fn ($id) => (int) $id)
+            ->all();
 
-        if ($assignedIds->isEmpty()) {
+        if (!$assignedIds) {
             return null;
         }
         $submittedEvent = DB::table('event_log')
@@ -161,11 +161,12 @@ final class ReturnSubmission
             ->where('event_type', PKPSubmissionEventLogEntry::SUBMISSION_LOG_SUBMISSION_SUBMIT)
             ->orderByDesc('log_id')
             ->first(['user_id']);
-        $submitterId = $submittedEvent
-            ? (int) $submittedEvent->user_id
-            : ($assignedIds->count() === 1 ? (int) $assignedIds->first() : null);
+        $submitterId = ReturnRequest::resolveSubmitterId(
+            $assignedIds,
+            $submittedEvent ? (int) $submittedEvent->user_id : null
+        );
 
-        return $submitterId && $assignedIds->contains($submitterId)
+        return $submitterId !== null
             ? Repo::user()->get($submitterId)
             : null;
     }
